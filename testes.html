@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testes — WALLSTREET ROGUES</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; padding: 28px;
+      background: #0a0212; color: #e5e7eb;
+      font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.5;
+    }
+    h1 { font-size: 16px; letter-spacing: 2px; color: #f0abfc; margin: 0 0 4px; }
+    .sub { color: #6b7280; font-size: 11px; margin-bottom: 20px; }
+    #resumo {
+      font-size: 15px; padding: 12px 16px; border-radius: 6px;
+      margin-bottom: 22px; border: 1px solid;
+    }
+    #resumo.ok { color: #86efac; border-color: #14532d; background: rgba(22,101,52,0.18); }
+    #resumo.falha { color: #fca5a5; border-color: #7f1d1d; background: rgba(127,29,29,0.18); }
+    h2 {
+      font-size: 11px; letter-spacing: 2px; color: #a5f3fc;
+      margin: 22px 0 8px; padding-bottom: 5px; border-bottom: 1px solid #1f2937;
+    }
+    .t { padding: 3px 0 3px 4px; }
+    .t.ok { color: #6ee7b7; }
+    .t.falha { color: #fca5a5; }
+    .erro {
+      color: #fbbf24; font-size: 11px;
+      margin: 4px 0 8px 18px; padding-left: 10px; border-left: 2px solid #78350f;
+    }
+    .aviso {
+      margin-top: 26px; padding: 12px 14px; border: 1px dashed #374151;
+      border-radius: 6px; color: #9ca3af; font-size: 11px; line-height: 1.7;
+    }
+    code { color: #fcd34d; }
+  </style>
+</head>
+<body>
+  <h1>TESTES ✞ WALLSTREET ROGUES</h1>
+  <div class="sub">Módulos puros — sem DOM, sem localStorage, sem rede.</div>
+
+  <div id="resumo">rodando…</div>
+  <div id="resultados"></div>
+
+  <div class="aviso">
+    Precisa ser servido por HTTP, não aberto como <code>file://</code> — módulos ES
+    são bloqueados pela política de origem em arquivos locais.<br />
+    Com Python: <code>python -m http.server 8000</code> e abra
+    <code>http://localhost:8000/testes.html</code>.<br />
+    Com VS Code: extensão <em>Live Server</em>, botão direito no arquivo → <em>Open with Live Server</em>.
+  </div>
+
+  <script type="module">
+    import { rodarTestes } from './testes.js';
+    try {
+      rodarTestes();
+    } catch (err) {
+      const r = document.getElementById('resumo');
+      r.className = 'falha';
+      r.textContent = '✖ a suíte não chegou a rodar: ' + err.message;
+      console.error(err);
+    }
+  </script>
+</body>
+</html>

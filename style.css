@@ -1,0 +1,2303 @@
+/* ================================================
+   WALLSTREET ROGUES ✞ — style.css
+   Estética: "Pixel Art Fofinho, mas Assustador"
+   Paleta: pastéis + vermelho sangue + glitch
+   ================================================ */
+
+/* ------------------------------------------------
+   1. VARIÁVEIS CSS
+   ------------------------------------------------ */
+:root {
+  /* Fundo e painéis */
+  --bg:          #1a0a1e;       /* roxo quase preto */
+  --panel:       #27103a;       /* roxo escuro */
+  --panel-alt:   #1f0d2e;
+  --border:      #4a1f6a;
+  --border-glow: #c084fc;
+
+  /* Cores pastéis principais */
+  --pink:        #ffb3d9;       /* rosa bebê */
+  --cyan:        #a5f3fc;       /* azul ciano suave */
+  --yellow:      #fef08a;       /* amarelo suave */
+  --mint:        #bbf7d0;       /* verde menta */
+  --lavender:    #ddd6fe;       /* lavanda */
+  --peach:       #fed7aa;       /* pêssego */
+
+  /* Cores de alerta / terror */
+  --blood:       #dc2626;       /* vermelho sangue */
+  --blood-light: #fca5a5;       /* sangue claro */
+  --rot:         #15803d;       /* verde pútrido */
+  --rot-light:   #86efac;
+  --void:        #0f0520;       /* vazio profundo */
+
+  /* Texto */
+  --text:        #f0e6ff;
+  --text-dim:    #9d7ab8;
+  --text-muted:  #6b4d82;
+
+  /* Ênfase */
+  --accent:      var(--cyan);
+  --accent2:     var(--pink);
+  --gold:        var(--yellow);
+  --green:       var(--mint);
+  --red:         var(--blood);
+
+  /* Fontes */
+  /* 'Noto Sans SC' entra como fallback em cada pilha: nenhuma das fontes
+     pixeladas tem glifos de CJK, então caracteres chineses (idioma 'zh' em
+     LANGUAGES, data.js) caem nela automaticamente, enquanto o texto em
+     latim continua usando a fonte pixel normalmente. */
+  --font-pixel:  'Press Start 2P', 'Noto Sans SC', monospace;
+  --font-vt:     'VT323', 'Noto Sans SC', monospace;
+  --font-soft:   'Pixelify Sans', 'Noto Sans SC', sans-serif;
+
+  /* Glows */
+  --glow-cyan:   0 0 6px var(--cyan),  0 0 18px rgba(165,243,252,0.35);
+  --glow-pink:   0 0 6px var(--pink),  0 0 18px rgba(255,179,217,0.35);
+  --glow-blood:  0 0 6px var(--blood), 0 0 18px rgba(220,38,38,0.45);
+  --glow-gold:   0 0 6px var(--yellow),0 0 18px rgba(254,240,138,0.35);
+
+  /* Pixel border radius (quadrado intencionalmente) */
+  --radius:      3px;
+
+  /* Brilho da Aplicação */
+  --app-brightness: 1;
+}
+
+/* ------------------------------------------------
+   2. RESET
+   ------------------------------------------------ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------------
+   3. BODY / FUNDO
+   ------------------------------------------------ */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(192,132,252,0.08) 0%, transparent 70%),
+    linear-gradient(rgba(255,179,217,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,179,217,0.025) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  color: var(--text);
+  font-family: var(--font-soft);
+  font-size: 14px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body > * {
+  filter: brightness(var(--app-brightness));
+  transition: filter 0.2s ease;
+}
+
+/* Scanlines CRT */
+#crtOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0, 0, 0, 0.07) 3px,
+    rgba(0, 0, 0, 0.07) 4px
+  );
+}
+
+/* ------------------------------------------------
+   4. ANIMAÇÕES
+   ------------------------------------------------ */
+
+/* Glitch horizontal */
+@keyframes glitch {
+  0%   { transform: translate(0); clip-path: inset(0 0 98% 0); }
+  10%  { transform: translate(-3px, 1px); clip-path: inset(10% 0 80% 0); }
+  20%  { transform: translate(3px, -1px); clip-path: inset(40% 0 50% 0); }
+  30%  { transform: translate(0); clip-path: inset(60% 0 30% 0); }
+  40%  { transform: translate(2px, 2px); clip-path: inset(80% 0 5% 0); }
+  50%  { transform: translate(-2px, -1px); clip-path: inset(0 0 98% 0); }
+  100% { transform: translate(0); clip-path: inset(0 0 98% 0); }
+}
+
+/* Texto glitch (camadas pseudo) */
+@keyframes glitchBefore {
+  0%   { clip-path: inset(20% 0 60% 0); transform: translate(-4px, 0); color: var(--blood); }
+  25%  { clip-path: inset(60% 0 20% 0); transform: translate(4px, 0); }
+  50%  { clip-path: inset(0% 0 90% 0); transform: translate(-2px, 0); }
+  100% { clip-path: inset(30% 0 55% 0); transform: translate(2px, 0); }
+}
+@keyframes glitchAfter {
+  0%   { clip-path: inset(70% 0 10% 0); transform: translate(4px, 0); color: var(--cyan); }
+  33%  { clip-path: inset(10% 0 70% 0); transform: translate(-4px, 0); }
+  66%  { clip-path: inset(50% 0 30% 0); transform: translate(2px, 0); }
+  100% { clip-path: inset(80% 0 5% 0);  transform: translate(-2px, 0); }
+}
+
+/* Olhos sangrando */
+@keyframes bleeding {
+  0%   { text-shadow: 0 0 0px var(--blood); color: var(--blood-light); }
+  50%  { text-shadow: 0 4px 8px var(--blood), 0 8px 16px rgba(220,38,38,0.5); color: var(--blood); }
+  100% { text-shadow: 0 0 0px var(--blood); color: var(--blood-light); }
+}
+
+/* Pulso de alerta */
+@keyframes pulseRed {
+  0%, 100% { box-shadow: 0 0 5px rgba(220,38,38,0.2); }
+  50%       { box-shadow: var(--glow-blood); }
+}
+
+@keyframes pulseHighlight {
+  0%, 100% { box-shadow: 0 0 8px 2px rgba(254, 240, 138, 0.2); }
+  50%      { box-shadow: 0 0 18px 6px rgba(254, 240, 138, 0.6); }
+}
+
+/* Pulso suave (ciano) */
+@keyframes pulseCyan {
+  0%, 100% { box-shadow: 0 0 4px rgba(165,243,252,0.2); }
+  50%       { box-shadow: var(--glow-cyan); }
+}
+
+/* Flash de cor nos preços */
+@keyframes flashUp {
+  0%   { background: rgba(187,247,208,0.3); }
+  100% { background: transparent; }
+}
+@keyframes flashDown {
+  0%   { background: rgba(220,38,38,0.25); }
+  100% { background: transparent; }
+}
+
+/* Modal de entrada */
+@keyframes modalIn {
+  from { transform: scale(0.88) translateY(24px); opacity: 0; }
+  to   { transform: scale(1)    translateY(0);    opacity: 1; }
+}
+
+/* Sacudida suave */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%       { transform: rotate(-3deg); }
+  75%       { transform: rotate(3deg); }
+}
+
+/* Animação do Dividendo Flutuante */
+@keyframes floatUp {
+  0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+  15%  { opacity: 1; transform: translate(-50%, calc(-50% - 20px)) scale(1.3); }
+  80%  { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.5); }
+}
+
+/* Pulso de Hype/Mega Pump nas Ações */
+@keyframes pulseEstado {
+  0%, 100% { box-shadow: 0 0 5px var(--pulse-color, var(--cyan)); transform: scale(1); }
+  50%      { box-shadow: 0 0 25px var(--pulse-color, var(--cyan)); transform: scale(1.02); }
+}
+
+/* Animação de entrada para o log de notícias */
+@keyframes slideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    color: var(--yellow);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    color: var(--text);
+  }
+}
+
+/* Cerimônia da Meta Atingida */
+@keyframes blinkMeta {
+  0%, 100% { filter: brightness(1); box-shadow: none; }
+  50%      { filter: brightness(1.5); box-shadow: 0 0 15px var(--cyan); }
+}
+.flash-up   { animation: flashUp   0.5s ease; }
+.flash-down { animation: flashDown 0.5s ease; }
+.pulseRed   { animation: pulseRed 1.5s infinite; }
+
+/* ------------------------------------------------
+   5. TIPOGRAFIA UTILITÁRIA
+   ------------------------------------------------ */
+.font-pixel { font-family: var(--font-pixel); }
+.font-vt    { font-family: var(--font-vt); }
+.font-numero { font-family: var(--font-vt) !important; letter-spacing: 1px; }
+
+.text-pink    { color: var(--pink); }
+.text-cyan    { color: var(--cyan); }
+.text-yellow  { color: var(--yellow); }
+.text-blood   { color: var(--blood); }
+.text-warn    { color: var(--yellow); }
+.text-muted   { color: var(--text-muted); }
+
+/* Glitch text (aplicado via data-text + JS) */
+.glitch-text {
+  position: relative;
+}
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  font-family: inherit;
+  font-size: inherit;
+  animation-duration: 1.8s;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1);
+}
+.glitch-text::before { animation-name: glitchBefore; }
+.glitch-text::after  { animation-name: glitchAfter; }
+
+/* ------------------------------------------------
+   6. LAYOUT RAIZ
+   ------------------------------------------------ */
+#app {
+  /* O fator de zoom vive numa variável porque a altura logo abaixo precisa
+     dividir por ele: `zoom` escala o valor USADO, então um `height: 100vh`
+     aqui dentro renderizaria 110vh e a página voltaria a rolar inteira —
+     exatamente o que as colunas roláveis existem pra evitar. */
+  --zoom-app: 1.10;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Amplia tudo (fontes, botões, cards, espaçamento) proporcionalmente
+     numa tacada só, em vez de reescrever dezenas de tamanhos espalhados.
+     Escopado só ao #app — os overlays/modais (Vitória, Game Over, etc.)
+     são irmãos de #app no HTML, não filhos, então continuam no tamanho
+     normal (não estavam na queixa de "muito pequeno"). Suportado em todos
+     os motores relevantes hoje (Chromium sempre, Safari há anos, Firefox
+     desde a versão 126/2024). */
+  zoom: var(--zoom-app);
+  /* `min-height` e não `height`: a PÁGINA continua rolando livremente (dá pra
+     percorrer a tela inteira de cima a baixo), e as colunas rolam por conta
+     própria por terem `max-height` (ver .main-layout). As duas rolagens
+     convivem — quem decide qual responde ao gesto é onde o cursor está. */
+  min-height: calc(100vh / var(--zoom-app));
+}
+/* Em larguras médias (típico de zoom out do navegador) o zoom de 1.10 come
+   10% da largura útil e espreme as três colunas: a do meio ficava tão
+   estreita que o grid de entidades caía pra um card por linha. Abrir mão do
+   zoom devolve esse espaço e o layout volta a respirar antes de precisar
+   empilhar. */
+@media (max-width: 1200px) {
+  #app { --zoom-app: 1; }
+}
+@media (max-width: 900px) {
+  /* Em telas estreitas o layout já empilha em 1 coluna (ver .main-layout
+     abaixo). Aqui a rolagem volta a ser SÓ a da página: três áreas roláveis
+     empilhadas prenderiam o gesto de toque dentro de cada bloco. */
+  #app { --zoom-app: 1; min-height: 0; }
+}
+
+/* ------------------------------------------------
+   7. CABEÇALHO
+   ------------------------------------------------ */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
+  /* Borda inferior "pixelada" com degradê */
+  border-image: linear-gradient(90deg, var(--pink), var(--cyan), var(--yellow)) 1;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.logo-wall {
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 2.5vw, 20px);
+  color: var(--pink);
+  text-shadow: var(--glow-pink);
+  letter-spacing: 3px;
+}
+.logo-street {
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 2.5vw, 20px);
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  letter-spacing: 3px;
+}
+.logo-sub {
+  font-family: var(--font-vt);
+  font-size: clamp(16px, 2vw, 22px);
+  color: var(--yellow);
+  letter-spacing: 4px;
+  opacity: 0.8;
+}
+
+/* Mascote com olhos */
+.mascot {
+  font-family: var(--font-vt);
+  font-size: clamp(24px, 5vw, 42px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+.mascot .eye {
+  display: inline-block;
+  color: var(--pink);
+  text-shadow: var(--glow-pink);
+  transition: color 0.3s, text-shadow 0.3s;
+}
+.mascot .mouth {
+  color: var(--yellow);
+  font-size: 0.7em;
+  display: inline-block;
+}
+/* Estado "assustado" — ativado via JS quando patrimônio < 60% da meta */
+body.scared .mascot .eye {
+  animation: bleeding 1.4s infinite;
+}
+body.scared .mascot .mouth {
+  color: var(--blood-light);
+}
+body.scared .mascot .mouth::after {
+  content: ' ';
+}
+
+.ticker-bar {
+  font-family: var(--font-vt);
+  font-size: clamp(16px, 2.5vw, 22px);
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  /* Antes era `max-width: 40%` com o texto simplesmente cortado no meio da
+     palavra — as manchetes nunca cabiam e ficavam ilegíveis. Agora a barra é
+     a JANELA e o conteúdo rola dentro dela, que é o comportamento de uma
+     fita de cotações de verdade: cabe qualquer tamanho de manchete. */
+  max-width: 46%;
+  min-width: 0;
+  opacity: 0.75;
+  /* Desfaz as pontas em vez de cortá-las a seco, pra o texto entrar e sair
+     da faixa sem o corte duro na borda. */
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+/* O `padding-left: 100%` empurra o texto pra fora da janela à direita; a
+   animação o traz até ele sair pela esquerda. `translateX(-100%)` é -100%
+   da largura do PRÓPRIO span (janela + texto), então a manchete atravessa
+   inteira, qualquer que seja o comprimento dela.
+   A duração é definida em ui.js#atualizarTickerNoticias, proporcional ao
+   tamanho do texto — senão manchete curta e longa passariam na mesma
+   velocidade e a longa ficaria ilegível. */
+.ticker-conteudo {
+  display: inline-block;
+  padding-left: 100%;
+  animation-name: tickerRolar;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes tickerRolar {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
+
+/* Sem a regra abaixo o modo de movimento reduzido QUEBRA o ticker: a regra
+   global zera a duração de toda animação, o que aqui saltaria direto pro
+   quadro final — texto parado fora da tela, faixa vazia. Aqui ele volta a
+   ser texto estático, com reticências no lugar do corte seco. */
+body.reduced-motion .ticker-conteudo {
+  animation: none !important;
+  padding-left: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------
+   8. STATUS BAR
+   ------------------------------------------------ */
+.status-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 8px;
+}
+
+.stat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  position: relative;
+  transition: border-color 0.3s;
+}
+/* Barra lateral colorida */
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--cyan);
+  border-top-left-radius: var(--radius);
+  border-bottom-left-radius: var(--radius);
+}
+.stat-card.danger::before { background: var(--blood); }
+.stat-card.warn::before   { background: var(--yellow); }
+
+.stat-label {
+  font-family: var(--font-soft);
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 5px;
+}
+.stat-value {
+  font-family: var(--font-vt);
+  font-size: clamp(18px, 3vw, 22px);
+  letter-spacing: 1px;
+  color: var(--cyan);
+  word-break: break-all;
+  line-height: 1.4;
+}
+.stat-card.danger .stat-value { color: var(--blood-light); }
+.stat-card.warn   .stat-value { color: var(--yellow); }
+
+/* Barra de progresso da meta */
+.goal-bar-wrap {
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  height: 5px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+.goal-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--cyan));
+  transition: width 0.5s ease;
+  border-radius: 2px;
+}
+
+#cardKarma.karma-wide {
+  grid-column: 1 / -1;
+  min-height: 90px;
+  padding: 12px;
+}
+
+.karma-axis-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#cardKarma .stat-label { margin-bottom: 0; }
+#cardKarma .stat-value { font-size: 20px; }
+
+.karma-axis {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-glow);
+  background: linear-gradient(90deg, var(--blood), var(--panel-alt), var(--cyan));
+  box-shadow: 0 0 12px rgba(165,243,252,0.18);
+}
+
+.karma-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--text);
+  border: 3px solid var(--yellow);
+  box-shadow: 0 0 12px var(--yellow);
+  transition: left 0.35s ease;
+}
+
+.karma-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--text-muted);
+}
+
+.karma-status {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--text-muted);
+  cursor: help;
+  padding: 3px 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0,0,0,0.2);
+  text-transform: uppercase;
+}
+
+.karma-tooltip {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  width: max-content;
+  max-width: 220px;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  text-align: left;
+  pointer-events: none;
+}
+
+#cardKarma:hover .karma-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ------------------------------------------------
+   9. TÍTULO DE SEÇÃO
+   ------------------------------------------------ */
+.section-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+/* ------------------------------------------------
+   10. UPGRADES ATIVOS
+   ------------------------------------------------ */
+.upgrades-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.upgrade-chip {
+  background: rgba(254,240,138,0.1);
+  border: 1px solid rgba(254,240,138,0.4);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  font-family: var(--font-soft);
+  font-size: 11px;
+  color: var(--yellow);
+  letter-spacing: 0.5px;
+  animation: pulseCyan 3s infinite;
+}
+
+/* ------------------------------------------------
+   10.1 SINERGIAS (TRACKER)
+   ------------------------------------------------ */
+.syn-badge { display: flex; align-items: center; padding: 6px 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: var(--radius); gap: 8px; transition: all 0.3s; }
+.syn-icon { font-size: 16px; background: var(--panel-alt); padding: 4px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.1); width: 28px; text-align: center; }
+.syn-info { flex: 1; display: flex; flex-direction: column; }
+.syn-name { font-family: var(--font-pixel); font-size: 9px; margin-bottom: 2px; }
+.syn-desc { font-size: 10px; color: var(--text-dim); }
+.syn-count { font-family: var(--font-vt); font-size: 18px; font-weight: bold; background: var(--bg); padding: 2px 8px; border-radius: var(--radius); border: 1px solid var(--border); }
+
+/* Tooltip de Sinergias */
+.syn-badge { position: relative; overflow: visible; }
+.syn-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  width: max-content;
+  max-width: 280px; /* Alargado para caber a descrição geral */
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  text-align: left;
+}
+.syn-badge:hover .syn-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+.syn-tier-row {
+  font-family: var(--font-soft);
+  font-size: 10px;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+.syn-tier-row.locked { color: var(--text-muted); }
+.syn-tier-row span:last-child { font-family: var(--font-pixel); font-size: 8px; }
+
+/* Tiers Glow */
+.syn-tier-1 { border-color: var(--cyan); box-shadow: 0 0 5px rgba(165,243,252,0.2); } .syn-tier-1 .syn-count { color: var(--cyan); border-color: var(--cyan); }
+.syn-tier-2 { border-color: var(--pink); box-shadow: 0 0 10px rgba(255,179,217,0.3); } .syn-tier-2 .syn-count { color: var(--pink); border-color: var(--pink); }
+.syn-tier-3 { border-color: var(--yellow); box-shadow: 0 0 15px rgba(254,240,138,0.5); } .syn-tier-3 .syn-count { color: var(--yellow); border-color: var(--yellow); }
+
+/* Indicador de Drift Cármico */
+.drift-indicator { border-color: var(--lavender); box-shadow: 0 0 8px rgba(221, 214, 254, 0.3); }
+.drift-indicator .syn-count { color: var(--lavender); border-color: var(--lavender); }
+
+/* ------------------------------------------------
+   11. LAYOUT PRINCIPAL
+   ------------------------------------------------ */
+.main-layout {
+  display: grid;
+  /* Laterais flexíveis (e não 260px/280px fixos): em larguras médias os
+     valores fixos não cediam espaço e a coluna do meio era espremida até o
+     grid de entidades virar uma única coluna. `minmax(0, 1fr)` no centro é
+     o que impede o conteúdo de forçá-lo a ficar mais largo que o espaço
+     disponível — sem isso, um card largo estoura a linha inteira. */
+  grid-template-columns: minmax(210px, 250px) minmax(0, 1fr) minmax(220px, 270px);
+  gap: 12px;
+  /* `stretch` (e não `start`) é o que dá altura às três colunas: sem altura
+     definida elas se ajustam ao conteúdo e nunca chegam a ter overflow —
+     logo, nunca rolariam sozinhas. */
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+}
+
+/* As três colunas rolam INDEPENDENTES, cada uma sob o próprio cursor.
+   Antes as laterais eram `position: sticky` e quem rolava era a página
+   inteira — com a lista de Ressonâncias mais alta que a tela, "grudar" não
+   resolvia nada e navegar ficava confuso.
+
+   `overscroll-behavior: contain` é a peça central do pedido: sem ela, ao
+   chegar no fim de uma coluna o navegador CONTINUA o gesto no contêiner de
+   trás (scroll chaining) e a tela toda se mexe junto. Com ela, o movimento
+   morre onde a coluna acaba. */
+.col-left, .col-main, .col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;        /* deixa o item do grid encolher abaixo do conteúdo */
+  /* O teto de altura é o que cria o overflow — e portanto a rolagem própria
+     de cada coluna. Fica um pouco abaixo da viewport pra sobrar sempre uma
+     faixa de página clicável em volta: é rolando ali (ou no cabeçalho) que
+     se move a tela inteira, já que dentro das colunas o gesto fica contido. */
+  max-height: calc((100vh - 96px) / var(--zoom-app));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-right: 4px;   /* respiro pra barra não encostar no conteúdo */
+}
+
+/* Barras discretas, pra três áreas roláveis não virarem três listras claras
+   cortando a tela. Firefox usa as duas primeiras; o resto é WebKit/Chromium. */
+.col-left, .col-main, .col-right {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.col-left::-webkit-scrollbar,
+.col-main::-webkit-scrollbar,
+.col-right::-webkit-scrollbar { width: 8px; }
+.col-left::-webkit-scrollbar-track,
+.col-main::-webkit-scrollbar-track,
+.col-right::-webkit-scrollbar-track { background: transparent; }
+.col-left::-webkit-scrollbar-thumb,
+.col-main::-webkit-scrollbar-thumb,
+.col-right::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+.col-left::-webkit-scrollbar-thumb:hover,
+.col-main::-webkit-scrollbar-thumb:hover,
+.col-right::-webkit-scrollbar-thumb:hover { background: var(--border-glow); }
+
+@media (max-width: 900px) {
+  /* Empilhado, a rolagem volta a ser a da página: três áreas roláveis uma
+     embaixo da outra prenderiam o gesto de toque dentro de cada bloco. */
+  .main-layout { grid-template-columns: 1fr; overflow: visible; }
+  .col-left, .col-main, .col-right {
+    overflow: visible;
+    height: auto;
+    max-height: none;
+    overscroll-behavior: auto;
+    padding-right: 0;
+  }
+}
+
+/* ------------------------------------------------
+   12. CARDS DE AÇÕES
+   ------------------------------------------------ */
+.stock-grid {
+  display: grid;
+  /* 220px (e não 260) porque a coluna central encolhe bastante em larguras
+     médias: com o mínimo antigo o grid caía pra um card por linha bem antes
+     de precisar, desperdiçando metade do espaço. */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.stock-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+/* Canto decorativo "fofo" */
+.stock-card::after {
+  content: '✦';
+  position: absolute;
+  top: 5px; right: 8px;
+  font-size: 10px;
+  color: var(--border-glow);
+  opacity: 0.4;
+}
+.stock-card:hover {
+  border-color: var(--pink);
+  box-shadow: var(--glow-pink);
+  transform: translateY(-4px);
+}
+
+/* Badge de Rotação (Aviso de dia 9 e 10) */
+.badge-rotacao {
+  position: absolute;
+  top: 5px;
+  right: 24px;
+  font-size: 8px;
+  color: var(--yellow);
+  font-family: var(--font-pixel);
+  animation: pulseRed 1.5s infinite;
+  z-index: 2;
+}
+
+.stock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+/* Sprite da entidade (Imagens/ENTIDADES/) — só existe no DOM pras
+   entidades que já têm arte (SPRITES_ENTIDADES em data.js); as outras
+   continuam exatamente como antes, sem nenhum espaço reservado. Faixa
+   larga própria (entre o cabeçalho e o bloco de descrição) em vez de
+   espremida na coluna de texto — isso é o que evita ficar ilegível. */
+.stock-sprite-banner {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  margin-bottom: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+.stock-details { margin-top: 2px; }
+
+.stock-ticker {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.stock-name {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.stock-desc {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-style: italic;
+}
+.stock-state-label {
+  font-family: var(--font-vt);
+  font-size: 14px;
+  margin-top: 3px;
+  opacity: 0.75;
+}
+
+.stock-price-block { text-align: right; }
+.stock-price {
+  font-family: var(--font-vt);
+  font-size: 22px;
+  letter-spacing: 1px;
+  transition: color 0.3s;
+  line-height: 1.5;
+}
+.stock-price.up   { color: var(--mint);   text-shadow: 0 0 5px var(--mint); }
+.stock-price.down { color: var(--blood-light); text-shadow: var(--glow-blood); }
+.stock-price.flat { color: var(--lavender); }
+
+.stock-delta { font-size: 11px; margin-top: 2px; }
+.up-text     { color: var(--mint); }
+.down-text   { color: var(--blood-light); }
+.flat-text   { color: var(--text-muted); }
+
+.stock-base-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.insurance-block {
+  background: rgba(0,0,0,0.2);
+  border-radius: var(--radius);
+  padding: 6px;
+  margin-bottom: 8px;
+  border: 1px dashed rgba(254,240,138,0.2);
+}
+
+/* Sparkline */
+.sparkline {
+  width: 100%;
+  height: 52px;
+  margin: 8px 0;
+  display: block;
+}
+
+/* Grid detalhada do portfólio (Nova) */
+.stock-portfolio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+}
+.stock-portfolio-grid div {
+  display: flex;
+  justify-content: space-between;
+}
+.stock-portfolio-grid span { color: var(--lavender); }
+
+/* Controles de quantidade */
+.qty-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+.qty-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.qty-btn-group {
+  display: flex;
+  gap: 4px;
+}
+.btn-mini {
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+  padding: 3px 6px;
+  font-family: var(--font-soft);
+  font-size: 9px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-mini:active {
+  transform: scale(0.92);
+  background: var(--pink);
+  border-color: var(--pink);
+}
+.btn-mini:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+  background: rgba(255,179,217,0.1);
+}
+
+/* Input de quantidade */
+.stock-actions {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.stock-qtd-input {
+  width: 52px;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-vt);
+  font-size: 22px;
+  text-align: center;
+  border-radius: var(--radius);
+  padding: 2px;
+  transition: border-color 0.2s;
+}
+.stock-qtd-input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 5px rgba(165,243,252,0.3);
+}
+.stock-qtd-input::-webkit-outer-spin-button,
+.stock-qtd-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.stock-qtd-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+/* ------------------------------------------------
+   13. BOTÕES
+   ------------------------------------------------ */
+.btn {
+  flex: 1;
+  padding: 8px 6px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.btn:active  { transform: scale(0.95); }
+.btn:disabled { opacity: 0.28; cursor: not-allowed; }
+
+.btn-buy {
+  background: rgba(187,247,208,0.1);
+  border: 1px solid var(--mint);
+  color: var(--mint);
+}
+.btn-buy:hover:not(:disabled) {
+  background: rgba(187,247,208,0.2);
+  box-shadow: 0 0 10px rgba(187,247,208,0.35);
+}
+
+.btn-sell {
+  background: rgba(220,38,38,0.1);
+  border: 1px solid var(--blood-light);
+  color: var(--blood-light);
+}
+.btn-sell:hover:not(:disabled) {
+  background: rgba(220,38,38,0.2);
+  box-shadow: var(--glow-blood);
+}
+
+.btn-primary {
+  background: rgba(165,243,252,0.1);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  width: 100%;
+  padding: 12px;
+  font-size: 9px;
+}
+.btn-primary:hover:not(:disabled) {
+  background: rgba(165,243,252,0.2);
+  box-shadow: var(--glow-cyan);
+}
+
+.btn-phone {
+  background: rgba(255,179,217,0.1);
+  border: 1px solid var(--pink);
+  color: var(--pink);
+  width: 100%;
+  padding: 12px;
+  font-size: 9px;
+  animation: pulseRed 2.5s infinite;
+}
+.btn-phone:hover:not(:disabled) {
+  background: rgba(255,179,217,0.25);
+  box-shadow: var(--glow-pink);
+}
+
+.btn-shop {
+  background: rgba(254,240,138,0.1);
+  border: 1px solid var(--yellow);
+  color: var(--yellow);
+  width: 100%;
+  padding: 12px;
+  font-size: 9px;
+}
+.btn-shop:hover:not(:disabled) {
+  background: rgba(254,240,138,0.2);
+  box-shadow: var(--glow-gold);
+}
+
+.btn-spy {
+  background: rgba(221, 214, 254, 0.1);
+  border: 1px solid var(--lavender);
+  color: var(--lavender);
+}
+.btn-spy:hover:not(:disabled) {
+  background: rgba(221, 214, 254, 0.2);
+  box-shadow: 0 0 6px var(--lavender), 0 0 18px rgba(221,214,254,0.35);
+}
+
+.btn-intel { background: rgba(165,243,252,0.1); border: 1px solid var(--cyan); color: var(--cyan); }
+.btn-intel:hover:not(:disabled) { background: rgba(165,243,252,0.2); box-shadow: var(--glow-cyan); }
+
+.btn-titulo { background: rgba(254,240,138,0.1); border: 1px solid var(--yellow); color: var(--yellow); }
+.btn-titulo:hover:not(:disabled) { background: rgba(254,240,138,0.2); box-shadow: var(--glow-gold); }
+
+.btn-cancel {
+  background: rgba(107,77,130,0.2);
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+  width: 100%;
+  padding: 10px;
+  font-size: 9px;
+  font-family: var(--font-pixel);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.15s;
+}
+.btn-cancel:hover { color: var(--blood-light); border-color: var(--blood); }
+
+.full-btn { width: 100%; padding: 12px; font-size: 9px; }
+
+/* Linha de botões de ação */
+.action-row {
+  display: flex;
+  gap: 10px;
+}
+.action-row .btn-primary { flex: 2; }
+.action-row .btn-phone   { flex: 1; }
+
+/* ------------------------------------------------
+   14. PAINEL SECUNDÁRIO (suspensas / monitoramento)
+   ------------------------------------------------ */
+#painelSecundario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-suspensa {
+  background: var(--panel);
+  border: 1px solid rgba(220,38,38,0.35);
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  opacity: 0.85;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.card-inativa {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0.55;
+  gap: 8px;
+}
+.card-inativa-com-posse {
+  border: 1px solid rgba(254,240,138,0.3);
+}
+.card-inativa .inativa-name {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+}
+.card-inativa .inativa-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+.card-inativa .inativa-preco {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+}
+
+.suspensa-ticker {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  opacity: 0.7;
+}
+.suspensa-motivo {
+  font-size: 9px;
+  color: var(--blood-light);
+  margin-top: 3px;
+  font-style: italic;
+}
+.suspensa-preco {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--lavender);
+}
+.suspensa-div {
+  font-size: 10px;
+  color: var(--yellow);
+  margin-top: 3px;
+}
+
+/* ------------------------------------------------
+   15. PORTFÓLIO
+   ------------------------------------------------ */
+.portfolio-wrap { display: flex; flex-direction: column; gap: 6px; }
+.portfolio-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.portfolio-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.portfolio-row:last-child { border-bottom: none; }
+.portfolio-row .label { color: var(--text-muted); }
+.portfolio-row .value { color: var(--text); font-weight: bold; font-family: var(--font-vt); font-size: 16px; }
+
+/* Resumo final da run (Game Over / Vitória) — ver engine.js#construirResumoRun */
+/* Final narrativo da Vitória (FINAIS_VITORIA em data.js) — citação em
+   destaque acima do resumo numérico da run. */
+.final-narrativo {
+  text-align: left;
+  background: rgba(165,243,252,0.06);
+  border: 1px solid var(--cyan);
+  border-left: 3px solid var(--cyan);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.final-narrativo-titulo {
+  font-size: 11px;
+  color: var(--cyan);
+  text-shadow: var(--glow-cyan);
+  margin-bottom: 8px;
+}
+.final-narrativo-texto {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text);
+  font-style: italic;
+  margin: 0 0 8px;
+}
+.final-narrativo-assinatura {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: right;
+}
+.final-narrativo.derrota {
+  background: rgba(220,38,38,0.06);
+  border-color: var(--blood-light);
+  border-left-color: var(--blood-light);
+}
+.final-narrativo.derrota .final-narrativo-titulo {
+  color: var(--blood-light);
+  text-shadow: var(--glow-blood);
+}
+
+.resumo-run { margin: 4px 0 16px; text-align: left; }
+.resumo-feedback { font-style: italic; }
+.resumo-almas { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; text-align: left; }
+.resumo-almas .item {
+  background: rgba(192,132,252,0.08);
+  border: 1px solid var(--lavender);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 11px;
+  font-family: var(--font-pixel);
+  color: var(--lavender);
+}
+
+/* ------------------------------------------------
+   16. SIDEBAR & LOGS
+   ------------------------------------------------ */
+.news-log {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.news-log-inner {
+  height: 280px;
+  overflow-y: auto;
+  font-family: var(--font-vt);
+  font-size: 17px;
+  line-height: 1.55;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.news-entry {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-muted);
+  transition: color 0.35s;
+  word-break: break-word;
+}
+.news-entry.new {
+  animation: slideInFromTop 0.5s ease-out forwards;
+}
+.news-entry .tag {
+  color: var(--pink);
+  margin-right: 5px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: opacity 0.2s, text-shadow 0.2s;
+}
+.news-entry .tag:hover {
+  opacity: 0.8;
+  text-shadow: 0 0 5px currentColor;
+}
+.news-entry .tag.tag-up    { color: var(--mint); }
+.news-entry .tag.tag-down  { color: var(--blood-light); }
+.news-entry .tag.tag-sys   { color: var(--cyan); }
+.news-entry .tag.tag-warn  { color: var(--yellow); }
+.news-entry .tag.tag-blood { color: var(--blood); }
+.news-entry .tag.tag-cyan { color: var(--cyan); }
+.news-entry .tag.tag-lavender { color: var(--lavender); }
+.news-entry .tag.tag-mint { color: var(--mint); }
+.news-entry .tag.tag-pink { color: var(--pink); }
+
+/* ------------------------------------------------
+   17. OVERLAYS E MODAIS
+   ------------------------------------------------ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 2, 18, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(6px);
+  padding: 16px;
+}
+.overlay.hidden { display: none; }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--glow-pink), 0 0 60px rgba(192,132,252,0.15);
+  animation: modalIn 0.3s ease;
+}
+.modal h2 {
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2.5vw, 16px);
+  color: var(--pink);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+.modal p {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+.modal p strong { color: var(--yellow); }
+
+.modal.danger {
+  border-color: var(--blood);
+  box-shadow: var(--glow-blood), 0 0 60px rgba(220,38,38,0.2);
+}
+.modal.danger h2 { color: var(--blood-light); }
+
+.loja-modal {
+  border-color: var(--yellow);
+  box-shadow: var(--glow-gold), 0 0 60px rgba(254,240,138,0.15);
+}
+.loja-modal h2 { color: var(--yellow); }
+
+.victory-modal {
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+.victory-modal h2 { color: var(--cyan); }
+
+/* Card de revelação de Rank (fim de cada rotação) — a cor vem do próprio
+   Rank (RANKS_CICLO em data.js), aplicada via style inline em ui.js. */
+.rank-modal {
+  text-align: center;
+  max-width: 400px;
+  border-width: 2px;
+  transition: border-color 0.3s;
+}
+.rank-card-credor {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.rank-card-letter {
+  font-family: var(--font-pixel);
+  font-size: clamp(56px, 16vw, 88px);
+  line-height: 1;
+  margin: 4px 0 2px;
+  animation: rankCardPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-shadow: 0 0 20px currentColor, 0 0 44px currentColor;
+}
+.rank-card-titulo {
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2.5vw, 14px);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.rank-card-pct {
+  font-family: var(--font-vt);
+  font-size: 20px;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+.rank-card-recompensas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+  text-align: left;
+}
+.rank-card-recompensas .item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--mint);
+}
+.rank-card-proximo {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+@keyframes rankCardPop {
+  0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+  60%  { transform: scale(1.15) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Card do Pedido da Yumi (início de cada ciclo) — mesmo espírito visual do
+   .rank-modal, mas em ciano (cor já associada ao Pedido em tag-cyan) em vez
+   da cor variável do Rank. */
+.pedido-yumi-modal {
+  text-align: center;
+  max-width: 380px;
+  border-width: 2px;
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+.pedido-yumi-modal h2 {
+  color: var(--cyan);
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 2.6vw, 15px);
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.pedido-yumi-img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  margin: 0 auto 12px;
+  animation: rankCardPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pedido-yumi-modal p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.pedido-yumi-recompensa {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10px;
+  margin-bottom: 16px;
+}
+.pedido-yumi-recompensa span {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+}
+
+/* Dossiê da alma selecionada na Câmara de Reencarnação — o "quem você foi"
+   por trás da ficha de stats (ver renderizarDossieAlma em ui.js). */
+.alma-dossie {
+  text-align: left;
+  border-left: 2px solid var(--cyan);
+  padding: 8px 0 8px 12px;
+  margin-bottom: 18px;
+  min-height: 1px;
+}
+.alma-dossie:empty { display: none; }
+.alma-dossie-cabecalho {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--cyan);
+  margin-bottom: 5px;
+}
+.alma-dossie-lore {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* Confissões da Yumi (ver REVELACOES_YUMI em data.js). Visual próprio, mais
+   sóbrio que o resto do jogo de propósito: é o único momento em que ela não
+   está fazendo piada, e o contraste com o neon berrante do Purgatório é
+   justamente o efeito. */
+.revelacao-modal {
+  text-align: center;
+  max-width: 440px;
+  border-width: 2px;
+  border-color: var(--pink);
+  box-shadow: var(--glow-pink), 0 0 80px rgba(0, 0, 0, 0.7);
+}
+.revelacao-selo {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.revelacao-img {
+  display: block;
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 50%;
+  border: 2px solid var(--pink);
+  margin: 0 auto 14px;
+  filter: saturate(0.75);
+}
+.revelacao-modal h2 {
+  color: var(--pink);
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2.4vw, 14px);
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+.revelacao-modal p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text);
+  text-align: left;
+  margin-bottom: 16px;
+}
+.revelacao-progresso {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+/* Arquivo das confissões, dentro da Casa da Yumi */
+.revelacao-item {
+  border-left: 2px solid var(--pink);
+  padding: 6px 0 6px 10px;
+  margin-bottom: 8px;
+}
+.revelacao-item.bloqueada {
+  border-left-color: var(--border);
+  opacity: 0.55;
+}
+.revelacao-item-titulo {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--pink);
+  margin-bottom: 3px;
+}
+.revelacao-item.bloqueada .revelacao-item-titulo { color: var(--text-muted); }
+.revelacao-item-texto {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* Borda "creepy" estilo pixel quebrado */
+.creepy-border {
+  outline: 2px dashed rgba(220,38,38,0.4);
+  outline-offset: 4px;
+}
+
+/* ------------------------------------------------
+   18. TELEFONE / CONTATOS
+   ------------------------------------------------ */
+.contact-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  background: rgba(0,0,0,0.3);
+  padding: 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.contact-controls select {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px;
+  font-family: var(--font-soft);
+  font-size: 12px;
+  border-radius: var(--radius);
+  outline: none;
+}
+.contact-controls select:focus { border-color: var(--pink); }
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width: 520px) {
+  .contact-grid { grid-template-columns: 1fr; }
+}
+
+.contact-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.2s;
+}
+.contact-card:hover { border-color: var(--blood-light); }
+.contact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 5px;
+}
+.contact-name {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--pink);
+}
+.contact-risk {
+  font-size: 10px;
+  color: var(--yellow);
+}
+.contact-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  min-height: 48px;
+}
+.contact-desc .fail-note {
+  color: var(--blood-light);
+  font-style: italic;
+}
+.contact-btn {
+  background: rgba(220,38,38,0.1);
+  border: 1px solid var(--blood);
+  color: var(--blood-light);
+  padding: 6px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: var(--radius);
+  text-transform: uppercase;
+}
+.contact-btn:hover {
+  background: rgba(220,38,38,0.25);
+  box-shadow: var(--glow-blood);
+}
+
+/* ------------------------------------------------
+   19. LOJA DE PACTOS
+   ------------------------------------------------ */
+.shop-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+.shop-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  /* Reset para quando usarmos a tag <button> */
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+}
+.shop-item:hover:not(.owned):not(.cant-afford) {
+  border-color: var(--yellow);
+  background: rgba(254,240,138,0.06);
+}
+.shop-item.owned      { opacity: 0.38; cursor: not-allowed; }
+.shop-item.cant-afford{ opacity: 0.48; cursor: not-allowed; }
+.shop-item-info h3 {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--yellow);
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+.shop-item-info p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+.shop-item-price {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--yellow);
+  white-space: nowrap;
+  text-shadow: var(--glow-gold);
+}
+
+/* Casa da Yumi — a "prévia" é o fundo (Imagens/CASA/fundo.jpg, ambiente
+   vazio) com os itens permanentes já comprados boiando por cima. Cada item
+   aparece via sprite real (ver `sprite` em CASA_YUMI_ITENS, data.js) — o
+   emoji do catálogo só entra como fallback pra quem ainda não tiver a
+   imagem (ver ui.js#renderizarCasaYumi). */
+.casa-yumi-preview {
+  /* Mesma proporção do arquivo-fonte (Imagens/CASA/fundo.jpg, 2752×1536) —
+     sem isso, `background-size:cover` corta uma fatia imprevisível da cena
+     pra caber na proporção do modal, e o "chão" da imagem pode acabar bem
+     mais alto ou mais baixo do que a borda inferior real da caixa (foi por
+     isso que os itens pareciam flutuar perto da janela em vez do chão). */
+  aspect-ratio: 2752 / 1536;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(rgba(10,2,18,0.25), rgba(10,2,18,0.5)),
+    url('Imagens/CASA/fundo.jpg') center / cover no-repeat;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  padding: 4% 3%;
+}
+.casa-yumi-vazia {
+  align-self: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  width: 100%;
+}
+.casa-yumi-sprite-emoji {
+  font-size: 34px;
+  filter: drop-shadow(0 8px 6px rgba(0,0,0,0.6));
+}
+.casa-yumi-sprite {
+  max-height: 96px;
+  max-width: 96px;
+  object-fit: contain;
+  /* Sombra achatada logo abaixo, não espalhada — é o que vende "encostado
+     no chão" em vez de "flutuando"; drop-shadow segue o silhueta real da
+     sprite (transparência incluída), não um retângulo. */
+  filter: drop-shadow(0 8px 6px rgba(0,0,0,0.6));
+}
+
+.intel-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 520px) { .intel-panels { grid-template-columns: 1fr; } }
+.intel-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: var(--radius);
+}
+
+.glossary-list {
+  max-height: 45vh;
+  overflow-y: auto;
+  font-size: 12px;
+  padding-right: 10px;
+  color: var(--text-dim);
+}
+.glossary-list .g-item {
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(255,255,255,0.05);
+}
+.glossary-list .g-item strong { color: var(--pink); }
+
+/* ------------------------------------------------
+   20. RESPONSIVIDADE
+   ------------------------------------------------ */
+@media (max-width: 480px) {
+  .stock-grid        { grid-template-columns: 1fr; }
+  .action-row        { flex-direction: column; }
+  .modal             { padding: 18px 16px; }
+  .stat-value        { font-size: 12px; }
+}
+
+/* ================================================
+   21. NOVOS ELEMENTOS: WAIFU & SIDEBAR ACTIONS
+   ================================================ */
+
+/* Remove a exibição antiga da mascara do header */
+#mascot { display: none; }
+
+/* Painel da Waifu estilo Visual Novel */
+.waifu-panel {
+  background: var(--panel);
+  border: 2px solid var(--pink);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--glow-pink);
+  margin-bottom: 8px;
+}
+
+.waifu-portrait {
+  text-align: center;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius);
+  padding: 12px; /* Aqui está a margem perfeita! */
+  transition: all 0.3s;
+}
+.waifu-dialogue {
+  background: var(--bg);
+  border: 1px dashed var(--pink);
+  border-radius: var(--radius);
+  padding: 12px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 90px;
+}
+
+.waifu-name {
+  color: var(--pink);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  display: block;
+  margin-bottom: 8px;
+  text-shadow: 0 0 5px rgba(255, 179, 217, 0.3);
+}
+
+/* Estado de Terror da Waifu (aplicado dinamicamente via JS) */
+body.scared .waifu-panel {
+  border-color: var(--blood);
+  box-shadow: var(--glow-blood);
+}
+body.scared .waifu-portrait {
+  color: var(--blood-light);
+  text-shadow: var(--glow-blood);
+  animation: bleeding 1.4s infinite;
+}
+body.scared .waifu-dialogue {
+  border-color: var(--blood);
+}
+body.scared .waifu-name {
+  color: var(--blood-light);
+}
+
+/* Botões da Sidebar em Formato Retangular Grande */
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-tall {
+  padding: 20px 10px;
+  font-size: 12px;
+  border-width: 2px;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.5);
+}
+.btn-tall:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 rgba(0,0,0,0);
+}
+.btn-tall.btn-primary { box-shadow: 0 4px 0 var(--cyan), 0 4px 15px rgba(165,243,252,0.3); }
+.btn-tall.btn-primary:active { box-shadow: 0 0 0 transparent; }
+
+.btn-tall.btn-phone { box-shadow: 0 4px 0 var(--pink), 0 4px 15px rgba(255,179,217,0.3); margin-top: 0; }
+.btn-tall.btn-phone:active { box-shadow: 0 0 0 transparent; }
+
+.btn-tall.btn-spy { box-shadow: 0 4px 0 var(--lavender), 0 4px 15px rgba(221,214,254,0.3); margin-top: 0; }
+.btn-tall.btn-spy:active { box-shadow: 0 0 0 transparent; }
+
+.btn-tall.btn-intel { box-shadow: 0 4px 0 var(--cyan), 0 4px 15px rgba(165,243,252,0.3); margin-top: 0; }
+.btn-tall.btn-intel:active { box-shadow: 0 0 0 transparent; }
+
+.btn-tall.btn-titulo { box-shadow: 0 4px 0 var(--yellow), 0 4px 15px rgba(254,240,138,0.3); margin-top: 0; }
+.btn-tall.btn-titulo:active { box-shadow: 0 0 0 transparent; }
+
+/* Recipiente do Log Histórico no Fundo */
+.history-log-container {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-top: 15px;
+}
+.history-log-container .news-log-inner {
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A imagem ganha uma moldura e cantos arredondados */
+#waifuImg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  image-rendering: pixelated;
+  display: block;
+  margin: 0 auto;
+  border: 2px solid var(--border); /* Moldura roxa escura */
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.3s, box-shadow 0.3s;
+}
+#waifuImg:active {
+  transform: scale(0.96);
+}
+/* Animação de "aperto" ao clicar */
+.waifu-clicked {
+  animation: wiggle 0.3s ease-in-out;
+}
+
+/* O fundo e a borda ficam vermelhos quando ela entra em pânico */
+body.scared #waifuImg {
+  border-color: var(--blood);
+  box-shadow: 0 0 15px rgba(220,38,38,0.5);
+}
+
+/* Caixa genérica da Sidebar (Painel de Traders, etc) */
+.sidebar-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+/* Tela de jogo do Multiplayer (Local e Online) */
+.mp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.mp-header .section-title { margin: 0; }
+.mp-codigo-badge {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--panel-alt);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 6px 12px;
+}
+.mp-codigo-badge strong {
+  color: var(--cyan);
+  font-family: var(--font-pixel);
+  letter-spacing: 2px;
+  margin-left: 4px;
+}
+.mp-header .btn-cancel {
+  flex: none;
+  width: auto;
+  padding: 8px 16px;
+}
+
+/* Botão de Áudio */
+.btn-audio {
+  background: var(--bg);
+  border: 1px dashed var(--text-muted);
+  color: var(--text-muted);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  padding: 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: all 0.3s;
+  text-align: center;
+}
+.btn-audio:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.btn-audio.on {
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: var(--glow-pink);
+}
+
+/* ================================================
+   22. MENU PRINCIPAL
+   ================================================ */
+#mainMenu {
+  position: fixed;
+  inset: 0; /* Ocupa 100% da tela (top/right/bottom/left: 0) */
+  z-index: 999;
+  /* Gradiente escuro por cima da arte de fundo (Imagens/FUNDOS/menu-fundo.jpg) —
+     escurece o suficiente pra manter o texto legível sem esconder a arte.
+     Se a imagem não existir, o gradiente sozinho já reproduz o fundo
+     antigo (mesma cor var(--void) de antes), então nada quebra. */
+  background:
+    linear-gradient(rgba(10, 2, 18, 0.82), rgba(10, 2, 18, 0.9)),
+    url('Imagens/FUNDOS/menu-fundo.jpg') center / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+#mainMenu h1 {
+  font-family: var(--font-pixel);
+  color: var(--pink);
+  text-shadow: var(--glow-pink); /* Efeito neon */
+  font-size: clamp(20px, 4vw, 42px);
+  text-align: center;
+  line-height: 1.4;
+}
+
+#mainMenu h2 {
+  font-family: var(--font-vt);
+  color: var(--text-dim);
+  font-size: clamp(18px, 3vw, 24px);
+  margin-bottom: 30px;
+  letter-spacing: 2px;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 340px;
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 4px; /* espaço pro glow dos botões não cortar no scroll */
+}
+
+/* Agrupa botões relacionados (ex: Progresso, Conexão) sob um rótulo comum,
+   com uma linha sutil separando do grupo anterior — é isso que quebra a
+   "parede" de botões idênticos em blocos com hierarquia visual. */
+.menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.menu-group + .menu-group {
+  padding-top: 16px;
+  border-top: 1px solid rgba(165,243,252,0.15);
+}
+
+.menu-group-label {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.menu-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.menu-grid-2 .full-span {
+  grid-column: 1 / -1;
+}
+
+.btn-menu {
+  background: rgba(165,243,252,0.1);
+  border: 2px solid var(--cyan);
+  color: var(--cyan);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  box-shadow: 0 4px 0 rgba(165,243,252,0.2);
+}
+
+.btn-menu:hover {
+  background: rgba(165,243,252,0.25);
+  box-shadow: var(--glow-cyan);
+  transform: scale(1.02);
+}
+
+.btn-menu:active {
+  transform: translateY(3px) scale(1.02);
+  box-shadow: 0 1px 0 rgba(165,243,252,0.2);
+}
+
+/* Variante compacta usada dentro de .menu-grid-2 — mesma família visual do
+   .btn-menu, só menor, pra sinalizar "ação secundária/de consulta". */
+.btn-menu-sm {
+  font-size: 9px;
+  padding: 10px 6px;
+  line-height: 1.4;
+  box-shadow: 0 3px 0 rgba(165,243,252,0.2);
+}
+
+/* Botões de utilidade (config, importar) — discretos de propósito, ficam por
+   último e usam borda tracejada pra não competir com as ações de jogo. */
+.menu-utility-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-menu-utility {
+  flex: 1;
+  background: transparent;
+  border: 1px dashed var(--text-muted);
+  color: var(--text-dim);
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.5;
+  padding: 10px 6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.btn-menu-utility:hover {
+  border-color: var(--cyan);
+  border-style: solid;
+  color: var(--cyan);
+}
+
+.pulse-btn {
+  animation: slowPulse 3s infinite ease-in-out;
+}
+
+@keyframes slowPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 5px rgba(165,243,252,0.1);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: var(--glow-cyan);
+  }
+}
+
+/* Tooltip Flutuante do Carma */
+.karma-marker::after {
+  content: attr(data-karma);
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--bg);
+  color: var(--text);
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, bottom 0.2s;
+  z-index: 100;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+
+.karma-marker:hover::after {
+  opacity: 1;
+  visibility: visible;
+  bottom: 26px;
+}
+
+/* ================================================
+   24. TUTORIAL HIGHLIGHT
+   ================================================ */
+.tutorial-highlight {
+  position: relative;
+  z-index: 1500;
+}
+
+.tutorial-highlight::after {
+  content: '';
+  position: absolute;
+  inset: -4px; 
+  border: 2px dashed var(--yellow);
+  border-radius: 6px;
+  pointer-events: none;
+  animation: pulseHighlight 1.5s infinite ease-in-out;
+  z-index: 1499;
+}
+
+/* ================================================
+   25. YUMI HELP POPOVER
+   ================================================ */
+.yumi-help-popover {
+  position: fixed;
+  z-index: 3000;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: 280px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--cyan);
+  box-shadow: var(--glow-cyan), 0 0 30px rgba(0,0,0,0.35);
+  border-radius: var(--radius);
+  pointer-events: none;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.yumi-help-popover.hidden {
+  opacity: 0;
+  transform: translateY(6px);
+  visibility: hidden;
+}
+
+.yumi-help-popover img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border: 1px solid var(--pink);
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.yumi-help-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--pink);
+  margin-bottom: 5px;
+}
+
+#yumiHelpText {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+/* ================================================
+   26. DÍZIMO FLUTUANTE (animação do "+$X" voando
+   do card da entidade até o saldo)
+   ================================================ */
+.floating-dividend {
+  position: fixed;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 500;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--mint);
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+  animation: floatDividend 1.4s ease-out forwards;
+}
+
+@keyframes floatDividend {
+  0%   { transform: translate(-50%, -50%) translate(0, 0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* ================================================
+   27. MODO DE MOVIMENTO REDUZIDO (ACESSIBILIDADE)
+   Ativado pelo toggle "Reduzir Movimento e Efeitos"
+   nas Configurações. Neutraliza animações/transições
+   sem quebrar o layout.
+   ================================================ */
+body.reduced-motion,
+body.reduced-motion * {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+body.reduced-motion .floating-dividend {
+  display: none !important;
+}
+
+/* Feedback flutuante de +/- Confiança da Yumi (ver dispararFeedbackConfianca
+   em ui.js) — reaproveita o keyframe floatUp acima. */
+.floating-confianca {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 500;
+  font-size: 13px;
+  font-weight: bold;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+  animation: floatUp 1.5s ease-out forwards;
+}
+.floating-confianca.up { color: var(--mint); }
+.floating-confianca.down { color: var(--blood-light); }
+
+body.reduced-motion .floating-confianca {
+  display: none !important;
+}

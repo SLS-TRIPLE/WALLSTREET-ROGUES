@@ -1,0 +1,23 @@
+# Builds empacotados pro itch.io (~340 MB) — não vão pro GitHub
+builds/
+
+# Masters em alta resolução (~200 MB)
+_originais/
+
+# Material de trabalho / rascunhos
+extra/
+
+# Configuração local do Claude Code
+.claude/
+
+# Node
+node_modules/
+
+# Lixo do Google Drive / Windows
+desktop.ini
+Thumbs.db
+
+# Cache local da CLI do Supabase (endereço do banco, IDs do projeto)
+supabase/.temp/
+.env
+.env.*

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WALLSTREET ROGUES ✞ Mercado das Almas</title>
+  <meta name="description" content="Você morreu. Sua dívida não. Sobreviva 10 ciclos no Purgatório Financeiro invocando entidades instáveis, pagando o Pedágio do Ceifador e tentando não decepcionar a Yumi." />
+  <meta name="theme-color" content="#0a0212" />
+  <meta name="color-scheme" content="dark" />
+  <!-- Preview ao colar o link (Discord, redes, itch). Sem isso o link do jogo
+       aparece como texto cru. `og:image` precisa de URL absoluta pra funcionar
+       nos crawlers — troque o domínio abaixo pelo endereço real de publicação. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="WALLSTREET ROGUES ✞ Mercado das Almas" />
+  <meta property="og:description" content="Um roguelike de trading no Purgatório Financeiro. Você morreu — sua dívida não." />
+  <meta property="og:image" content="https://SEU-DOMINIO-AQUI/Imagens/FUNDOS/menu-fundo.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WALLSTREET ROGUES ✞ Mercado das Almas" />
+  <meta name="twitter:description" content="Um roguelike de trading no Purgatório Financeiro. Você morreu — sua dívida não." />
+  <meta name="twitter:image" content="https://SEU-DOMINIO-AQUI/Imagens/FUNDOS/menu-fundo.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💀</text></svg>" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Noto Sans SC: fallback pra glifos de chinês simplificado (idioma 'zh') — nenhuma das fontes pixeladas cobre CJK. -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Tela de carregamento. Estilo inline de propósito: precisa pintar antes
+       do style.css e dos módulos chegarem, senão o jogador encara um branco.
+       A voz é a dos Credores (extra/Lore.docx §3): burocracia apática que não
+       fala, só emite ruído de impressora. -->
+  <div id="preloader" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:99999;background:#0a0212;color:#a5f3fc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:'Courier New',monospace;text-align:center;padding:24px;">
+    <div style="font-size:13px;letter-spacing:4px;color:#f0abfc;" data-i18n-en="PROCESSING ADMISSION" data-i18n-es="PROCESANDO ADMISIÓN" data-i18n-zh="正在办理入场手续">PROCESSANDO ADMISSÃO</div>
+    <div style="width:min(340px,80vw);height:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(165,243,252,0.25);border-radius:3px;overflow:hidden;">
+      <div id="preloaderBarra" style="height:100%;width:0%;background:#a5f3fc;transition:width .18s linear;"></div>
+    </div>
+    <div id="preloaderTexto" style="font-size:10px;color:#6b7280;letter-spacing:1px;">0%</div>
+    <div style="font-size:9px;color:#4b5563;max-width:420px;line-height:1.7;" data-i18n-en="The Creditors do not speak. They emit the sound of a dot-matrix printer and wait." data-i18n-es="Los Acreedores no hablan. Emiten el ruido de una impresora matricial y esperan." data-i18n-zh="债主不说话。他们只发出点阵打印机的声响，然后等待。">Os Credores não falam. Eles emitem o ruído de uma impressora matricial e aguardam.</div>
+  </div>
+
+  <div id="crtOverlay" aria-hidden="true"></div>
+
+  <div id="app" style="display: none;">
+    <header id="mainHeader">
+      <div class="logo" id="logoTitle">
+        <span class="logo-wall">WALL</span><span class="logo-street">STREET</span>
+        <span class="logo-sub">✞ ROGUES ✞</span>
+      </div>
+      <!-- O conteúdo precisa vir dentro de .ticker-conteudo desde o primeiro
+           quadro: é esse span que rola dentro da barra (ver style.css). O JS
+           substitui tudo a cada notícia mantendo a mesma estrutura. -->
+      <div class="ticker-bar" id="tickerBar"><span class="ticker-conteudo" style="animation-duration:14s">▶ VÓRTICE ABERTO ◀</span></div>
+    </header>
+
+    <section class="status-bar" aria-label="Status do jogador" data-i18n-en-arialabel="Player status" data-i18n-es-arialabel="Estado del jugador" data-i18n-zh-arialabel="玩家状态">
+      <div class="stat-card" id="cardSaldo" title="Seu dinheiro disponível. Use para comprar entidades, pagar Intel, Títulos, Súplica e Sindicato." data-i18n-en-title="Your available money. Use it to buy entities, and pay for Intel, Pacts, Supplication, and the Syndicate." data-i18n-es-title="Tu dinero disponible. Úsalo para comprar entidades y pagar Intel, Pactos, Súplica y el Sindicato." data-i18n-zh-title="你的可用资金。用于购买实体，支付情报、契约、祈求和辛迪加的费用。" ><div class="stat-label">🩸 Almas Livres</div><div class="stat-value" id="saldoVal">$500</div></div>
+      <div class="stat-card warn" id="cardPatrimonio" title="Seu patrimônio total: Almas Livres + entidades possuídas + títulos." data-i18n-en-title="Your total net worth: Free Souls + owned entities + pacts." data-i18n-es-title="Tu patrimonio total: Almas Libres + entidades poseídas + pactos." data-i18n-zh-title="你的总资产：自由灵魂 + 已拥有的实体 + 契约。" ><div class="stat-label">💀 Peso da Alma</div><div class="stat-value" id="patrimonioVal">$500</div></div>
+      <div class="stat-card" id="cardMeta" title="Meta do ciclo. Se seu Peso da Alma ficar abaixo disso no julgamento, você perde." data-i18n-en-title="The cycle's goal. If your Soul Weight is below this at judgment, you lose." data-i18n-es-title="La meta del ciclo. Si tu Peso del Alma queda por debajo de esto en el juicio, pierdes." data-i18n-zh-title="本周期的目标。审判时若灵魂重量低于此值，你就输了。" ><div class="stat-label">🎯 Pedágio do Ceifador</div><div class="stat-value" id="metaVal">$300</div><div class="goal-bar-wrap"><div class="goal-bar-fill" id="metaBar" style="width:0%"></div></div></div>
+      <div class="stat-card" id="cardDia" title="O dia atual dentro do ciclo de cobrança." data-i18n-en-title="The current day within the billing cycle." data-i18n-es-title="El día actual dentro del ciclo de cobro." data-i18n-zh-title="结算周期内的当前天数。" ><div class="stat-label">🕯️ Rotação / Julgamento</div><div class="stat-value" id="diaVal">1 / 10</div></div>
+      <div class="stat-card danger" id="cardOps" title="Número de ações que você ainda pode fazer hoje, como comprar ou vender." data-i18n-en-title="Number of actions you can still take today, such as buying or selling." data-i18n-es-title="Número de acciones que aún puedes hacer hoy, como comprar o vender." data-i18n-zh-title="你今天还能进行的操作次数，比如买入或卖出。" ><div class="stat-label">⚡ Rituais de Permuta</div><div class="stat-value" id="opsVal">5</div></div>
+      <div class="stat-card" id="cardSemana" title="O ciclo atual. Ao fim dele, os Credores verificam se você bateu o Pedágio." data-i18n-en-title="The current cycle. At its end, the Creditors check whether you beat the Toll." data-i18n-es-title="El ciclo actual. Al final, los Acreedores verifican si superaste el Peaje." data-i18n-zh-title="当前周期。周期结束时，债主们会检查你是否缴清了通行费。" ><div class="stat-label">🌑 Ciclo de Cobrança</div><div class="stat-value" id="semanaVal">Q1</div></div>
+      <div class="stat-card karma-wide" id="cardKarma" style="overflow: visible; z-index: 10;" title="Alinhamento de gameplay, não bondade. Abismo favorece manipulação. Luz favorece proteção. Cinza favorece flexibilidade." data-i18n-en-title="Gameplay alignment, not kindness. Abyss favors manipulation. Light favors protection. Gray favors flexibility." data-i18n-es-title="Alineación de juego, no bondad. Abismo favorece la manipulación. Luz favorece la protección. Gris favorece la flexibilidad." data-i18n-zh-title="这是玩法倾向，不是善恶。深渊有利于操控，光明有利于保护，灰色有利于灵活性。">
+        <div class="karma-axis-header">
+          <span class="stat-label">⚖️ Carma</span>
+          <strong id="karmaVal" class="stat-value">0</strong>
+          <span id="karmaStatus" class="karma-status">CINZA</span>
+        </div>
+
+        <div class="karma-axis">
+          <div class="karma-marker" id="karmaMarker"></div>
+        </div>
+
+        <div class="karma-labels">
+          <span data-i18n-en="ABYSS" data-i18n-es="ABISMO" data-i18n-zh="深渊">ABISMO</span>
+          <span data-i18n-en="GRAY" data-i18n-es="GRIS" data-i18n-zh="灰色">CINZA</span>
+          <span data-i18n-en="LIGHT" data-i18n-es="LUZ" data-i18n-zh="光明">LUZ</span>
+        </div>
+
+        <div class="karma-tooltip" id="karmaTooltip">
+          <div id="karmaTooltipText" data-i18n-en="Karma defines gameplay alignment, not kindness." data-i18n-es="El Karma define la alineación de juego, no la bondad." data-i18n-zh="业力决定的是玩法倾向，不是善良。">Carma define alinhamento de gameplay, não bondade.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="upgradesSection" style="display:none" aria-label="Pactos ativos" data-i18n-en-arialabel="Active pacts" data-i18n-es-arialabel="Pactos activos" data-i18n-zh-arialabel="生效中的契约">
+      <div class="section-title" style="margin-top: 10px;" data-i18n-en="✞ active pacts" data-i18n-es="✞ pactos activos" data-i18n-zh="✞ 生效中的契约">✞ pactos ativos</div>
+      <div class="upgrades-bar" id="upgradesBar"></div>
+    </section>
+
+    <div class="main-layout">
+      <!-- COLUNA ESQUERDA: Opções e Status -->
+      <aside class="col-left">
+        <section id="synergySection" style="display:none; margin-top:15px;">
+          <div class="section-title" data-i18n-en="✨ SOUL RESONANCES" data-i18n-es="✨ RESONANCIAS DEL ALMA" data-i18n-zh="✨ 灵魂共鸣">✨ RESSONÂNCIAS DA ALMA</div>
+          <div id="synergyTracker" style="display:flex; flex-direction:column; gap:6px; margin-bottom: 8px;"></div>
+          <div id="driftIndicator" style="display:none;"></div>
+        </section>
+
+        <section id="statusEfeitosSection" style="margin-top:15px;" title="Resumo numérico dos multiplicadores e efeitos ativos agora." data-i18n-en-title="Numeric summary of currently active multipliers and effects." data-i18n-es-title="Resumen numérico de los multiplicadores y efectos activos ahora." data-i18n-zh-title="当前生效的加成与效果的数值汇总。">
+          <div class="section-title" data-i18n-en="📡 CURRENT STATUS" data-i18n-es="📡 ESTADO ACTUAL" data-i18n-zh="📡 当前状态">📡 STATUS ATUAL</div>
+          <div id="statusEfeitos" class="portfolio-wrap" style="display:flex; flex-direction:column; gap:2px;"></div>
+        </section>
+
+        <div class="sidebar-actions" style="margin-top: 15px;">
+          <button class="btn btn-primary btn-tall" id="btnAvancar" data-i18n-en="▶ SURVIVE ROTATION" data-i18n-es="▶ SOBREVIVIR ROTACIÓN" data-i18n-zh="▶ 挺过轮转">▶ SOBREVIVER ROTAÇÃO</button>
+          <button class="btn btn-phone btn-tall" id="btnAbrirTelefone" title="Pedidos aos Arcanjos. Funciona melhor com Carma positivo." data-i18n-en-title="Requests to the Archangels. Works best with positive Karma." data-i18n-es-title="Peticiones a los Arcángeles. Funciona mejor con Karma positivo." data-i18n-zh-title="向大天使祈求。业力为正时效果更佳。" style="background: var(--cyan); border-color: var(--cyan); color: var(--bg); box-shadow: 0 4px 0 #0891b2, 0 4px 15px rgba(165,243,252,0.3); margin-top: 0;">👼 SÚPLICA DIVINA</button>
+          <button class="btn btn-spy btn-tall" id="btnEspionarTraders">👁️ SONDAR CONDENADOS</button>
+          <button class="btn btn-intel btn-tall" id="btnAbrirIntel" title="Ferramenta para prever ou investigar estados das entidades. Boa para reduzir decisões no escuro." data-i18n-en-title="A tool to predict or investigate entity states. Good for reducing decisions made in the dark." data-i18n-es-title="Herramienta para predecir o investigar estados de las entidades. Útil para reducir decisiones a ciegas." data-i18n-zh-title="预测或调查实体状态的工具。有助于减少盲目决策。">🔮 CLARIVIDÊNCIA (INTEL)</button>
+          <button class="btn btn-titulo btn-tall" id="btnAbrirTitulos" title="Renda fixa do abismo. Menos caótico, mas prende suas Almas Livres por um tempo." data-i18n-en-title="Fixed income from the abyss. Less chaotic, but locks up your Free Souls for a while." data-i18n-es-title="Renta fija del abismo. Menos caótico, pero encierra tus Almas Libres por un tiempo." data-i18n-zh-title="来自深渊的固定收益。较不混乱，但会暂时锁住你的自由灵魂。">📜 PACTOS DE DÍZIMO GARANTIDO</button>
+          <button class="btn btn-tall" id="btnSindicatoSidebar" title="Serviços sujos de manipulação. Poderoso, mas aumenta suspeita." data-i18n-en-title="Dirty manipulation services. Powerful, but raises suspicion." data-i18n-es-title="Servicios sucios de manipulación. Poderoso, pero aumenta la sospecha." data-i18n-zh-title="见不得光的操控服务。强力，但会提高嫌疑。" style="background: var(--blood); border-color: var(--blood); color: var(--text); box-shadow: 0 4px 0 #7f1d1d, 0 4px 15px rgba(220,38,38,0.3); margin-top: 0;">🕸️ ACESSAR O SINDICATO</button>
+          <button class="btn btn-sell btn-tall" id="btnVenderTudo" title="Bane a posição inteira de tudo que você possui, uma entidade de cada vez (custa 1 Ritual por entidade, igual vender manualmente)." data-i18n-en-title="Banishes your entire position in everything you own, one entity at a time (costs 1 Ritual per entity, same as selling manually)." data-i18n-es-title="Destierra toda tu posición en todo lo que posees, una entidad a la vez (cuesta 1 Ritual por entidad, igual que vender manualmente)." data-i18n-zh-title="逐个实体地驱逐你持有的全部仓位（每个实体消耗1次仪式，与手动卖出相同）。" style="border-style: dashed; margin-top: 0;" data-i18n-en="⚠ BANISH EVERYTHING" data-i18n-es="⚠ DESTERRAR TODO" data-i18n-zh="⚠ 全部驱逐">⚠ BANIR TUDO</button>
+        </div>
+
+        <button class="btn btn-spy full-btn" style="margin-top: 15px; padding: 15px; font-size: 12px; border-style: dashed;" onclick="abrirPause()" data-i18n-en="⚙️ SYSTEM (PAUSE)" data-i18n-es="⚙️ SISTEMA (PAUSA)" data-i18n-zh="⚙️ 系统（暂停）">⚙️ SISTEMA (PAUSA)</button>
+      </aside>
+
+      <!-- COLUNA MEIO: Mercado, Portfólio e Histórico -->
+      <div class="col-main">
+        <div class="section-title" data-i18n-en="👁️ shelf of chaos — summonable entities" data-i18n-es="👁️ estante del caos — entidades invocables" data-i18n-zh="👁️ 混沌货架 — 可召唤实体">👁️ prateleira do caos — entidades invocáveis</div>
+        <div class="stock-grid" id="stockGrid"></div>
+        <div id="painelSecundario"></div>
+
+        <div class="portfolio-wrap" style="margin-top:10px;">
+          <div class="section-title" data-i18n-en="🩸 reliquary of astral bonds" data-i18n-es="🩸 relicario de vínculos astrales" data-i18n-zh="🩸 星界羁绊圣物匣">🩸 relicário de vínculos astrais</div>
+          <div class="portfolio-panel" id="portfolioPanel"></div>
+        </div>
+
+        <div class="history-log-container" style="margin-top: 10px;">
+          <div class="section-title" data-i18n-en="📻 echoes of the abyss (judgment records)" data-i18n-es="📻 ecos del abismo (registros del juicio)" data-i18n-zh="📻 深渊回声（审判记录）">📻 ecos do abismo (registros do julgamento)</div>
+          <div class="news-log-inner" id="newsLog" role="log" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA: Yumi e Mesa -->
+      <aside class="col-right">
+        <div class="waifu-panel">
+          <div class="waifu-portrait" id="waifuPortrait">
+            <img src="Imagens/YUMI/normal_feliz.jpg" alt="Yumi" id="waifuImg" />
+          </div>
+          <div class="waifu-dialogue">
+            <span class="waifu-name" data-i18n-en="Yumi, the Broker:" data-i18n-es="Yumi, la Corredora:" data-i18n-zh="Yumi，经纪人：">Yumi, a Corretora:</span>
+            <div id="waifuMessage" data-i18n-en="Boss, the market just opened. What are we going to ruin today?" data-i18n-es="Jefe, el mercado acaba de abrir. ¿Qué vamos a arruinar hoy?" data-i18n-zh="老板，市场刚开盘。我们今天要毁掉点什么？">Chefe, o mercado acabou de abrir. O que vamos arruinar hoje?</div>
+          </div>
+        </div>
+
+        <div id="painelTraders" class="sidebar-box">
+          <div class="section-title" data-i18n-en="🔪 THE TABLE OF THE CONDEMNED" data-i18n-es="🔪 LA MESA DE LOS CONDENADOS" data-i18n-zh="🔪 堕落者之桌">🔪 A MESA DOS CONDENADOS</div>
+          <div id="listaTraders" class="portfolio-wrap"></div>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+
+  <!-- MODAIS (Inalterados estruturalmente, mas ocultos por padrão) -->
+  <div class="overlay hidden" id="overlayTelefone">
+    <div class="modal" style="border-color: var(--cyan); box-shadow: 0 0 15px rgba(165,243,252,0.3); max-width: 600px;">
+      <h2 style="color: var(--cyan);" data-i18n-en="🔮 ASTRAL CALLS" data-i18n-es="🔮 LLAMADAS ASTRALES" data-i18n-zh="🔮 星界通话">🔮 LIGAÇÕES ASTRAIS</h2>
+      <p style="font-size: 11px; color: var(--text-dim); margin-bottom: 15px;" data-i18n-en-html="The Archangels charge dearly for their miracles. Your chance of success increases with your positive <strong>Karma</strong>." data-i18n-es-html="Los Arcángeles cobran caro por sus milagros. Tu probabilidad de éxito aumenta con tu <strong>Karma</strong> positivo." data-i18n-zh-html="大天使的奇迹索价不菲。你的<strong>业力</strong>越正，成功率越高。">Os Arcanjos cobram caro pelos seus milagres. A sua chance de sucesso aumenta de acordo com o seu <strong>Carma</strong> positivo.</p>
+      <div class="contact-controls">
+        <select id="telTicker" style="background: var(--panel-alt); border-color: var(--cyan);"></select>
+      </div>
+      <div class="contact-grid" id="contactGrid"></div>
+      <button class="btn btn-cancel" onclick="fecharTelefone()" style="color: var(--cyan); border-color: var(--cyan);" data-i18n-en="✖ ABANDON THE ALTAR" data-i18n-es="✖ ABANDONAR EL ALTAR" data-i18n-zh="✖ 离开祭坛">✖ ABANDONAR O ALTAR</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayLoja">
+    <div class="modal loja-modal">
+      <h2 style="color: var(--pink)" data-i18n-en="🎁 YUMI'S BLACK MARKET" data-i18n-es="🎁 MERCADO NEGRO DE YUMI" data-i18n-zh="🎁 Yumi的黑市">🎁 MERCADO NEGRO DA YUMI</h2>
+      <p id="lojaDesc"></p>
+      <div class="shop-grid" id="shopGrid"></div>
+      <button id="btnFecharLoja" class="btn btn-cancel" style="margin-top:10px;" data-i18n-en="✖ DECLINE GIFT" data-i18n-es="✖ RECHAZAR REGALO" data-i18n-zh="✖ 拒绝礼物">✖ RECUSAR PRESENTE</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayIntel">
+    <div class="modal creepy-border intel-modal">
+      <h2 style="color: var(--cyan);" data-i18n-en="🔮 HIDDEN CLAIRVOYANCE" data-i18n-es="🔮 CLARIVIDENCIA OCULTA" data-i18n-zh="🔮 隐秘灵视">🔮 CLARIVIDÊNCIA OCULTA</h2>
+      <p data-i18n-en="Ignorance costs dearly. Information costs even more." data-i18n-es="La ignorancia cuesta caro. La información cuesta aún más." data-i18n-zh="无知的代价很高，而情报的代价更高。">A ignorância custa caro. A informação custa mais ainda.</p>
+      <div class="contact-controls"><select id="intelTicker" onchange="atualizarSliderDemonio()"></select></div>
+      <div class="intel-panels">
+        <div class="intel-card">
+          <h3 style="color:var(--mint); font-family:var(--font-pixel); font-size:10px; margin-bottom:8px;" data-i18n-en="👼 THE ANGEL (Whispers)" data-i18n-es="👼 EL ÁNGEL (Susurros)" data-i18n-zh="👼 天使（低语）">👼 O ANJO (Sussurros)</h3>
+          <p style="font-size:10px; min-height:45px;" data-i18n-en-html="100% Accurate. Shows state time and probabilities of the next state.<br><strong>Cost: $30 (0 rituals)</strong>" data-i18n-es-html="100% Preciso. Muestra el tiempo de estado y las probabilidades del próximo estado.<br><strong>Costo: $30 (0 rituales)</strong>" data-i18n-zh-html="100% 准确。显示状态剩余时间和下一状态的概率。<br><strong>费用：$30（0次仪式）</strong>">100% Preciso. Exibe tempo de estado e probabilidades do próximo estado.<br><strong>Custo: $30 (0 rituais)</strong></p>
+          <button class="btn btn-primary full-btn" onclick="consultarAnjo()" data-i18n-en="CONSULT ANGEL" data-i18n-es="CONSULTAR ÁNGEL" data-i18n-zh="咨询天使">CONSULTAR ANJO</button>
+        </div>
+        <div class="intel-card">
+          <h3 style="color:var(--blood-light); font-family:var(--font-pixel); font-size:10px; margin-bottom:8px;" data-i18n-en="👿 THE DEMON (Bribe)" data-i18n-es="👿 EL DEMONIO (Soborno)" data-i18n-zh="👿 恶魔（贿赂）">👿 O DEMÔNIO (Suborno)</h3>
+          <p style="font-size:10px;" data-i18n-en-html="Guesses the future based on your bribe. Risk of betrayal if the bribe is pathetic.<br><strong>Cost: 1 ritual + $ Slider</strong>" data-i18n-es-html="Adivina el futuro según tu soborno. Riesgo de traición si el soborno es patético.<br><strong>Costo: 1 ritual + $ Control deslizante</strong>" data-i18n-zh-html="根据你的贿赂金额猜测未来。贿赂太少可能招致背叛。<br><strong>费用：1次仪式 + $滑块金额</strong>">Adivinha o futuro baseado na sua propina. Risco de traição se o suborno for patético.<br><strong>Custo: 1 ritual + $ Slider</strong></p>
+          <input type="range" id="demonSlider" min="10" max="200" value="50" oninput="atualizarSliderDemonio()" style="width:100%; margin-bottom:5px;">
+          <div id="demonCalc" style="font-size:9px; color:var(--text-muted); margin-bottom:10px; text-align:center;">Propina: $50</div>
+          <button class="btn btn-sell full-btn" onclick="consultarDemonio()" data-i18n-en="BRIBE INSIDER" data-i18n-es="SOBORNAR INSIDER" data-i18n-zh="贿赂内幕人士">SUBORNAR INSIDER</button>
+        </div>
+      </div>
+      <div id="intelResultado" style="margin-top:15px; padding:10px; background:var(--panel-alt); border:1px dashed var(--border); font-size:11px; min-height:60px;">
+        <em data-i18n-en="Awaiting financial sacrifice to reveal truths..." data-i18n-es="Esperando sacrificio financiero para revelar verdades..." data-i18n-zh="等待财务献祭以揭示真相……">Aguardando sacrifício financeiro para revelar verdades...</em>
+      </div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharIntel()" data-i18n-en="✖ CLOSE INTEL" data-i18n-es="✖ CERRAR INTEL" data-i18n-zh="✖ 关闭情报">✖ FECHAR INTEL</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayTitulos">
+    <div class="modal">
+      <h2 style="color: var(--yellow);" data-i18n-en="📜 GUARANTEED TITHE PACTS" data-i18n-es="📜 PACTOS DE DIEZMO GARANTIZADO" data-i18n-zh="📜 保证什一税契约">📜 PACTOS DE DÍZIMO GARANTIDO</h2>
+      <p data-i18n-en="Fixed income. Protect your capital from the brutal swings of the operating market." data-i18n-es="Renta fija. Protege tu capital de las variaciones brutales del mercado operativo." data-i18n-zh="固定收益。保护你的资本，免受市场剧烈波动的冲击。">Renda fixa. Proteja seu capital das variações brutais do mercado operável.</p>
+      <div id="titulosGrid" class="shop-grid"></div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharTitulos()" data-i18n-en="✖ RETURN TO MARKET" data-i18n-es="✖ VOLVER AL MERCADO" data-i18n-zh="✖ 返回市场">✖ VOLTAR AO MERCADO</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayEspionar">
+    <div class="modal creepy-border">
+      <h2 style="color: var(--lavender);" data-i18n-en="👁️ ASTRAL ESPIONAGE" data-i18n-es="👁️ ESPIONAJE ASTRAL" data-i18n-zh="👁️ 星界谍报">👁️ ESPIONAGEM ASTRAL</h2>
+      <p data-i18n-en="Probe the bonds and soul weight of your rivals on the trading floor." data-i18n-es="Sondea los vínculos y el peso del alma de tus rivales en el mercado." data-i18n-zh="刺探交易场上对手的羁绊和灵魂重量。">Sonde os vínculos e o peso da alma dos seus rivais no pregão.</p>
+      <div class="contact-controls">
+        <select id="selectTraderEspiao" onchange="atualizarPainelEspiao()"></select>
+      </div>
+      <div id="dadosTraderEspiao" class="portfolio-wrap" style="margin-top: 10px;"></div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharEspiao()" data-i18n-en="✖ CLOSE PANEL" data-i18n-es="✖ CERRAR PANEL" data-i18n-zh="✖ 关闭面板">✖ FECHAR PAINEL</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayDetalhes">
+    <div class="modal creepy-border">
+      <h2 id="detalhesNome" style="color: var(--cyan);">👁️ SONDANDO ENTIDADE</h2>
+      <div id="detalhesConteudo"></div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharDetalhes()" data-i18n-en="✖ CLOSE VIEW" data-i18n-es="✖ CERRAR VISTA" data-i18n-zh="✖ 关闭视图">✖ FECHAR VISÃO</button>
+    </div>
+  </div>
+
+  <div id="sindicatoOverlay" class="overlay hidden" style="z-index:250;">
+    <div class="modal creepy-border" style="max-width: 600px; border-color: var(--blood); text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--blood); padding-bottom: 10px; margin-bottom: 15px;">
+        <h2 style="color: var(--blood); margin: 0; font-size: 20px;" data-i18n-en="🕸️ THE SYNDICATE" data-i18n-es="🕸️ EL SINDICATO" data-i18n-zh="🕸️ 辛迪加">🕸️ O SINDICATO</h2>
+        <button class="btn btn-cancel" onclick="fecharSindicato()" style="padding: 5px 10px; width: auto; margin: 0;">X</button>
+      </div>
+      <p style="font-size: 11px; color: var(--text-dim); margin-bottom: 15px;" data-i18n-en="The Abyss's Dark Web. Every dirty service leaves traces. Beware the Divine Audit." data-i18n-es="La Dark Web del Abismo. Todo servicio sucio deja rastros. Cuidado con la Auditoría Divina." data-i18n-zh="深渊的暗网。每一项脏活都会留下痕迹。小心神圣审计。">A Dark Web do Abismo. Todo serviço sujo deixa rastros. Cuidado com a Auditoria Divina.</p>
+
+      <div style="background: var(--panel-alt); padding: 10px; border: 1px dashed var(--blood); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12px; color: var(--blood-light);" data-i18n-en="Active Suspicion:" data-i18n-es="Sospecha Activa:" data-i18n-zh="当前嫌疑：">Suspeita Ativa:</span>
+        <div style="flex: 1; height: 12px; background: var(--bg); margin: 0 10px; border-radius: 5px; border: 1px solid var(--blood); position: relative; overflow: hidden;">
+          <div id="barraSuspeita" style="height: 100%; width: 0%; background: var(--blood); transition: width 0.3s;"></div>
+        </div>
+        <span id="valorSuspeita" style="font-size: 14px; font-family: var(--font-pixel); color: var(--blood);">0%</span>
+      </div>
+
+      <label style="font-family: var(--font-pixel); font-size: 9px; color: var(--blood-light); display: block; margin-bottom: 6px;" data-i18n-en="🎯 SELECT CRIME TARGET:" data-i18n-es="🎯 SELECCIONAR OBJETIVO DEL CRIMEN:" data-i18n-zh="🎯 选择犯罪目标：">🎯 SELECIONAR ALVO DO CRIME:</label>
+      <div class="contact-controls" style="margin-bottom: 15px;">
+        <select id="sindicatoTicker" style="border-color: var(--blood);"></select>
+      </div>
+
+      <div id="listaCrimes" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 5px;">
+      </div>
+
+      <button class="btn btn-cancel" style="margin-top: 15px; border-color: var(--blood); padding: 12px;" onclick="fecharSindicato()" data-i18n-en="✖ RETURN TO MARKET" data-i18n-es="✖ VOLVER AL MERCADO" data-i18n-zh="✖ 返回市场">✖ VOLTAR AO MERCADO</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayJulgamentoTraders">
+    <div class="modal creepy-border">
+      <h2 style="color: var(--blood-light);" data-i18n-en="⚖️ JUDGMENT OF THE CONDEMNED" data-i18n-es="⚖️ JUICIO DE LOS CONDENADOS" data-i18n-zh="⚖️ 堕落者审判">⚖️ JULGAMENTO DOS CONDENADOS</h2>
+      <p data-i18n-en="This trader failed to pay the Reaper's Toll. Their fate and their spoils are in your hands." data-i18n-es="Este trader no pagó el Peaje del Segador. Su destino y su botín están en tus manos." data-i18n-zh="这名交易者没能缴清收割者通行费。他的命运和战利品都掌握在你手中。">Este trader falhou em pagar o Pedágio do Ceifador. O destino dele e de seus espólios está em suas mãos.</p>
+
+      <div class="portfolio-panel" style="margin-bottom: 15px;">
+        <div class="portfolio-row"><span class="label font-pixel" data-i18n-en="Incompetent" data-i18n-es="Incompetente" data-i18n-zh="废物">Incompetente</span><span class="value" id="julgTraderNome">---</span></div>
+        <div class="portfolio-row"><span class="label font-pixel" data-i18n-en="Profile" data-i18n-es="Perfil" data-i18n-zh="类型">Perfil</span><span class="value" id="julgTraderPerfil" style="color:var(--yellow)">---</span></div>
+        <div class="portfolio-row"><span class="label font-pixel" data-i18n-en="Final Weight" data-i18n-es="Peso Final" data-i18n-zh="最终重量">Peso Final</span><span class="value" id="julgTraderPat" style="color:var(--cyan)">$0.00</span></div>
+        <div class="portfolio-row"><span class="label font-pixel" data-i18n-en="Mass of Bonds" data-i18n-es="Masa de Vínculos" data-i18n-zh="羁绊总值">Massa dos Vínculos</span><span class="value" id="julgTraderCarteira">$0.00</span></div>
+        <div class="portfolio-row" style="border-top:1px dashed var(--border); padding-top:8px; margin-top:6px;"><span class="label font-pixel" style="color:var(--blood-light)" data-i18n-en="Debt for Salvation" data-i18n-es="Deuda para la Salvación" data-i18n-zh="救赎欠款">Dívida para Salvação</span><span class="value" id="julgTraderDivida" style="color:var(--blood-light)">$0.00</span></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="btnJulgPagar" class="btn btn-primary full-btn" style="text-transform:none; padding:12px; font-size:11px;">Pagar Dívida</button>
+        <button id="btnJulgComprar" class="btn btn-shop full-btn" style="text-transform:none; padding:12px; font-size:11px;">Assimilar Pactos</button>
+        <button id="btnJulgIgnorar" class="btn btn-cancel full-btn" style="text-transform:none; padding:12px; font-size:11px;">Jogar no Vazio (Não fazer nada)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayGameOver">
+    <div class="modal danger">
+      <h2 class="glitch-text" data-text="💀 VOCÊ FOI DEVORADO" data-i18n-en="💀 YOU WERE DEVOURED" data-i18n-en-datatext="💀 YOU WERE DEVOURED" data-i18n-es="💀 FUISTE DEVORADO" data-i18n-es-datatext="💀 FUISTE DEVORADO" data-i18n-zh="💀 你被吞噬了" data-i18n-zh-datatext="💀 你被吞噬了">💀 VOCÊ FOI DEVORADO</h2>
+      <p id="gameOverMsg"></p>
+      <div id="resumoRunGameOver"></div>
+      <button class="btn btn-sell full-btn" onclick="reiniciarJogo()" data-i18n-en="↺ ACCEPT THE PUNISHMENT (NEW LIFE)" data-i18n-es="↺ ACEPTAR EL CASTIGO (NUEVA VIDA)" data-i18n-zh="↺ 接受惩罚（转世重来）">↺ ACEITAR O CASTIGO (NOVA VIDA)</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayVitoria">
+    <div class="modal victory-modal">
+      <h2 data-i18n-en="🏆 LEGEND OF DARKNESS" data-i18n-es="🏆 LEYENDA DE LAS TINIEBLAS" data-i18n-zh="🏆 黑暗传奇">🏆 LENDA DAS TREVAS</h2>
+      <p data-i18n-en="You've dominated the market. The algorithm weeps blood." data-i18n-es="Dominaste el mercado. El algoritmo llora sangre." data-i18n-zh="你已主宰市场。算法都在哭血。">Você dominou o mercado. O algoritmo chora sangue.</p>
+      <div id="resumoRunVitoria"></div>
+      <button class="btn btn-primary full-btn" onclick="reiniciarJogo()" data-i18n-en="↺ NEW JOURNEY" data-i18n-es="↺ NUEVO VIAJE" data-i18n-zh="↺ 开启新旅程">↺ NOVA JORNADA</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayRankCiclo">
+    <div class="modal rank-modal" id="rankModalCard">
+      <img class="rank-card-credor" src="Imagens/PERSONAGENS/credor.jpg" alt="Credor" loading="lazy">
+      <div class="rank-card-letter" id="rankCardLetra">S</div>
+      <div class="rank-card-titulo" id="rankCardTitulo">RANK S</div>
+      <div class="rank-card-pct" id="rankCardPct">+0% da Meta</div>
+      <p id="rankCardDesc"></p>
+      <div class="rank-card-recompensas" id="rankCardRecompensas"></div>
+      <div class="rank-card-proximo" id="rankCardProximo"></div>
+      <button class="btn btn-primary full-btn" onclick="continuarAposRankCiclo()" data-i18n-en="▶ CONTINUE" data-i18n-es="▶ CONTINUAR" data-i18n-zh="▶ 继续">▶ CONTINUAR</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayRevelacaoYumi">
+    <div class="modal revelacao-modal">
+      <div class="revelacao-selo" data-i18n-en="SHE LOWERED HER GUARD" data-i18n-es="ELLA BAJÓ LA GUARDIA" data-i18n-zh="她卸下了防备">ELA BAIXOU A GUARDA</div>
+      <img class="revelacao-img" id="revelacaoYumiImg" src="Imagens/YUMI/normal_triste.jpg" alt="Yumi">
+      <h2 id="revelacaoYumiTitulo"></h2>
+      <p id="revelacaoYumiTexto"></p>
+      <div class="revelacao-progresso" id="revelacaoYumiProgresso"></div>
+      <button class="btn btn-primary full-btn" onclick="fecharRevelacaoYumi()" data-i18n-en="…SAY NOTHING" data-i18n-es="…NO DECIR NADA" data-i18n-zh="……什么都不说">…NÃO DIZER NADA</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayPedidoYumi">
+    <div class="modal pedido-yumi-modal">
+      <img class="pedido-yumi-img" id="pedidoYumiImg" src="Imagens/YUMI/normal_piscadinha.jpg" alt="Yumi">
+      <h2 data-i18n-en="💬 YUMI'S REQUEST" data-i18n-es="💬 PEDIDO DE YUMI" data-i18n-zh="💬 YUMI的请求">💬 PEDIDO DA YUMI</h2>
+      <p id="pedidoYumiTexto"></p>
+      <div class="pedido-yumi-recompensa" id="pedidoYumiRecompensa"></div>
+      <button class="btn btn-primary full-btn" onclick="fecharPedidoYumi()" data-i18n-en="GOT IT" data-i18n-es="ENTENDIDO" data-i18n-zh="明白了">ENTENDI</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayGlossario">
+    <div class="modal creepy-border">
+      <h2 style="color: var(--cyan);" data-i18n-en="📖 GLOSSARY OF THE ABYSS" data-i18n-es="📖 GLOSARIO DEL ABISMO" data-i18n-zh="📖 深渊术语表">📖 GLOSSÁRIO DO ABISMO</h2>
+      <p data-i18n-en="The Creditors' language. Understand it, or be shredded." data-i18n-es="El idioma de los Acreedores. Entiéndelo, o sé triturado." data-i18n-zh="债主们的行话。看懂它，否则被碾碎。">A linguagem dos Credores. Entenda ou seja triturado.</p>
+      <div class="glossary-list">
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Free Souls:&lt;/strong&gt; The abyss's raw currency. Formerly &quot;Balance&quot;." data-i18n-es-html="&lt;strong&gt;Almas Libres:&lt;/strong&gt; La moneda cruda del abismo. Antes &quot;Saldo&quot;." data-i18n-zh-html="&lt;strong&gt;自由灵魂：&lt;/strong&gt;深渊的原始货币。原名&quot;余额&quot;。"><strong>Almas Livres:</strong> A moeda crua do abismo. Antigo "Saldo".</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Soul Weight:&lt;/strong&gt; Density of holdings. Formerly &quot;Net Worth&quot;." data-i18n-es-html="&lt;strong&gt;Peso del Alma:&lt;/strong&gt; Densidad de posesiones. Antes &quot;Patrimonio Total&quot;." data-i18n-zh-html="&lt;strong&gt;灵魂重量：&lt;/strong&gt;持仓的密度。原名&quot;净资产&quot;。"><strong>Peso da Alma:</strong> Densidade de posses. Antigo "Patrimônio Total".</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Exchange Rituals:&lt;/strong&gt; Capacity to act. Formerly &quot;Operations&quot;." data-i18n-es-html="&lt;strong&gt;Rituales de Permuta:&lt;/strong&gt; Capacidad de actuar. Antes &quot;Operaciones&quot;." data-i18n-zh-html="&lt;strong&gt;交易仪式：&lt;/strong&gt;行动的能力。原名&quot;操作次数&quot;。"><strong>Rituais de Permuta:</strong> Capacidade de agir. Antigas "Operações".</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Summon / Banish:&lt;/strong&gt; Buy and Sell." data-i18n-es-html="&lt;strong&gt;Invocar / Desterrar:&lt;/strong&gt; Comprar y Vender." data-i18n-zh-html="&lt;strong&gt;召唤 / 驱逐：&lt;/strong&gt;买入与卖出。"><strong>Invocar / Banir:</strong> Comprar e Vender.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Limbo Tithe:&lt;/strong&gt; Energy drained from sealed assets. Formerly &quot;Dividend&quot;." data-i18n-es-html="&lt;strong&gt;Diezmo del Limbo:&lt;/strong&gt; Energía drenada de activos sellados. Antes &quot;Dividendo&quot;." data-i18n-zh-html="&lt;strong&gt;灵薄狱什一税：&lt;/strong&gt;从封印资产中抽取的能量。原名&quot;股息&quot;。"><strong>Dízimo do Limbo:</strong> Energia drenada de ativos selados. Antigo "Dividendo".</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Reduced Tithe:&lt;/strong&gt; Essence that leaks passively from entities dormant in Limbo. Smaller than the full Tithe of Imprisoned entities, but better than nothing." data-i18n-es-html="&lt;strong&gt;Diezmo Reducido:&lt;/strong&gt; Esencia que se filtra pasivamente de entidades dormidas en el Limbo. Menor que el Diezmo pleno de entidades Encarceladas, pero mejor que nada." data-i18n-zh-html="&lt;strong&gt;减免什一税：&lt;/strong&gt;从灵薄狱中沉睡实体缓慢渗出的精华。比被囚实体的完整什一税少，但总比没有好。"><strong>Dízimo Reduzido:</strong> Essência que vaza passivamente de entidades adormecidas no Limbo. Menor que o Dízimo pleno de entidades Aprisionadas, mas melhor que nada.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Imprisoned Entity:&lt;/strong&gt; A stock suspended by the Gods and regulators." data-i18n-es-html="&lt;strong&gt;Entidad Encarcelada:&lt;/strong&gt; Una acción suspendida por los Dioses y los reguladores." data-i18n-zh-html="&lt;strong&gt;被囚实体：&lt;/strong&gt;被神明和监管者停牌的股票。"><strong>Entidade Aprisionada:</strong> Ação suspensa pelos Deuses e fiscais.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Karmic Instability:&lt;/strong&gt; Volatility (the asset's tendency toward madness)." data-i18n-es-html="&lt;strong&gt;Inestabilidad Kármica:&lt;/strong&gt; Volatilidad (la tendencia del activo hacia la locura)." data-i18n-zh-html="&lt;strong&gt;业力不稳定性：&lt;/strong&gt;波动率（资产走向疯狂的倾向）。"><strong>Instabilidade Cármica:</strong> Volatilidade (tendência de loucura do ativo).</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Whisper of the Angels:&lt;/strong&gt; Fundamentalist analysis of exact rules." data-i18n-es-html="&lt;strong&gt;Susurro de los Ángeles:&lt;/strong&gt; Análisis fundamentalista de reglas exactas." data-i18n-zh-html="&lt;strong&gt;天使的低语：&lt;/strong&gt;基于精确规则的基本面分析。"><strong>Sussurro dos Anjos:</strong> Análise fundamentalista de regras exatas.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Abyssal Bribe:&lt;/strong&gt; Insider trading paid in souls." data-i18n-es-html="&lt;strong&gt;Soborno Abisal:&lt;/strong&gt; Insider trading pagado en almas." data-i18n-zh-html="&lt;strong&gt;深渊贿赂：&lt;/strong&gt;以灵魂支付的内幕交易。"><strong>Suborno Abissal:</strong> Insider Trading pago em almas.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Retention Seal:&lt;/strong&gt; Daily insurance against suspensions." data-i18n-es-html="&lt;strong&gt;Sello de Retención:&lt;/strong&gt; Seguro diario contra suspensiones." data-i18n-zh-html="&lt;strong&gt;留置封印：&lt;/strong&gt;针对停牌的每日保险。"><strong>Selo de Retenção:</strong> Seguro diário contra suspensões.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Guaranteed Tithe Pact:&lt;/strong&gt; A fixed-income bond lent to the abyss." data-i18n-es-html="&lt;strong&gt;Pacto de Diezmo Garantizado:&lt;/strong&gt; Un bono de renta fija prestado al abismo." data-i18n-zh-html="&lt;strong&gt;保证什一税契约：&lt;/strong&gt;借给深渊的固定收益债券。"><strong>Pacto de Dízimo Garantido:</strong> Título de Renda Fixa emprestado ao abismo.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Reaper's Toll:&lt;/strong&gt; The goal to be beaten at the end of the fortnight so you don't die." data-i18n-es-html="&lt;strong&gt;Peaje del Segador:&lt;/strong&gt; La meta a superar al final de la quincena para no morir." data-i18n-zh-html="&lt;strong&gt;收割者通行费：&lt;/strong&gt;为了不死，必须在两周结束时达到的目标。"><strong>Pedágio do Ceifador:</strong> A meta a ser batida no fim da quinzena para não morrer.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Forced Reincarnation:&lt;/strong&gt; Game Over (reborn as a suffering animal)." data-i18n-es-html="&lt;strong&gt;Reencarnación Forzada:&lt;/strong&gt; Game Over (renacer como animal sufriente)." data-i18n-zh-html="&lt;strong&gt;强制转世：&lt;/strong&gt;游戏结束（转生为一只受苦的动物）。"><strong>Reencarnação Forçada:</strong> Game Over (renascer como animal sofredor).</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Yumi's Trust:&lt;/strong&gt; How she feels about YOU, not your Karma. Resets every run. Low Trust risks a sabotaged hint; high Trust (75+) can earn a near-Insider one." data-i18n-es-html="&lt;strong&gt;Confianza de Yumi:&lt;/strong&gt; Lo que ella siente por TI, no tu Karma. Se reinicia en cada partida. Confianza baja arriesga una pista saboteada; Confianza alta (75+) puede ganar una casi-Insider." data-i18n-zh-html="&lt;strong&gt;Yumi的信任：&lt;/strong&gt;她对你本人的观感，不是业力。每局重置。信任低时提示可能被蓄意破坏；信任高（75+）时可能拿到近乎内幕的消息。"><strong>Confiança da Yumi:</strong> O que ela sente por VOCÊ, não seu Karma. Reseta a cada run. Confiança baixa arrisca uma dica sabotada; Confiança alta (75+) pode render uma quase-Insider.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Yumi's Request:&lt;/strong&gt; A short goal she sets each cycle. Fulfilling it raises Trust (sometimes a bonus Ritual); ignoring it costs Trust." data-i18n-es-html="&lt;strong&gt;Pedido de Yumi:&lt;/strong&gt; Un objetivo corto que ella fija cada ciclo. Cumplirlo sube la Confianza (a veces un Ritual extra); ignorarlo la reduce." data-i18n-zh-html="&lt;strong&gt;Yumi的请求：&lt;/strong&gt;她每个周期设下的小目标。达成可提升信任（有时还送一次额外仪式）；无视则会降低信任。"><strong>Pedido da Yumi:</strong> Um objetivo curto que ela dá a cada ciclo. Cumprir sobe Confiança (às vezes +1 Ritual); ignorar custa Confiança.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Yumi's Loan:&lt;/strong&gt; If your balance hits $0, she can cover it once per cycle — only at Trust ≥60. Raises Suspicion and costs a little Trust; she's not a bank." data-i18n-es-html="&lt;strong&gt;Préstamo de Yumi:&lt;/strong&gt; Si tu saldo llega a $0, ella puede cubrirlo una vez por ciclo — solo con Confianza ≥60. Sube la Sospecha y cuesta algo de Confianza; ella no es un banco." data-i18n-zh-html="&lt;strong&gt;Yumi的借款：&lt;/strong&gt;余额归零时，她每周期可垫付一次——仅限信任≥60。会提高嫌疑并消耗一点信任；她可不是银行。"><strong>Empréstimo da Yumi:</strong> Se seu saldo zerar, ela pode cobrir uma vez por ciclo — só com Confiança ≥60. Sobe Suspeita e custa um pouco de Confiança; ela não é banco.</div>
+        <div class="g-item" data-i18n-en-html="&lt;strong&gt;Affection (Yumi's House):&lt;/strong&gt; Permanent, unlike Trust — it carries across runs. Gifts bought with Favors raise it, and each Affection tier makes Yumi start every new run already trusting you more (up to +25)." data-i18n-es-html="&lt;strong&gt;Afecto (Casa de Yumi):&lt;/strong&gt; Permanente, a diferencia de la Confianza — se mantiene entre partidas. Los mimos comprados con Favores lo suben, y cada tier de Afecto hace que Yumi empiece cada partida confiando más en ti (hasta +25)." data-i18n-zh-html="&lt;strong&gt;好感度（YUMI的家）：&lt;/strong&gt;与信任不同，它是永久的，可跨局保留。用「恩惠」购买的礼物能提升好感度，而每一档好感度都会让Yumi在每局开始时就更信任你（最高+25）。"><strong>Afeto (Casa da Yumi):</strong> Permanente, diferente da Confiança — atravessa as runs. Mimos comprados com Favores sobem o Afeto, e cada tier faz a Yumi começar toda run nova já confiando mais em você (até +25).</div>
+      </div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharGlossario()" data-i18n-en="✖ CLOSE TOME" data-i18n-es="✖ CERRAR TOMO" data-i18n-zh="✖ 关闭书卷">✖ FECHAR TOMO</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayRecordes">
+    <div class="modal creepy-border">
+      <h2 style="color: var(--cyan);" data-i18n-en="📊 RECORDS OF THE ABYSS" data-i18n-es="📊 RÉCORDS DEL ABISMO" data-i18n-zh="📊 深渊纪录">📊 RECORDES DO ABISMO</h2>
+      <p data-i18n-en="Your history carved in stone, no matter how many times you died." data-i18n-es="Tu historia grabada en piedra, sin importar cuántas veces hayas muerto." data-i18n-zh="你的历史被刻在石头上，无论你死了多少次。">Sua história registrada em pedra, não importa quantas vezes você morreu.</p>
+      <div id="recordesConteudo" class="portfolio-panel" style="margin-top:10px;"></div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharRecordes()" data-i18n-en="✖ CLOSE RECORDS" data-i18n-es="✖ CERRAR RÉCORDS" data-i18n-zh="✖ 关闭纪录">✖ FECHAR REGISTROS</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayConquistas">
+    <div class="modal creepy-border">
+      <h2 style="color: var(--pink);" data-i18n-en="🏆 ACHIEVEMENTS" data-i18n-es="🏆 LOGROS" data-i18n-zh="🏆 成就">🏆 CONQUISTAS</h2>
+      <p data-i18n-en="Profane milestones of your journey through the Soul Market." data-i18n-es="Hitos profanos de tu viaje por el Mercado de las Almas." data-i18n-zh="你在灵魂市场旅程中的渎神里程碑。">Marcos profanos da sua jornada pelo Mercado das Almas.</p>
+      <div id="conquistasGrid" class="shop-grid" style="margin-top:10px;"></div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharConquistas()" data-i18n-en="✖ CLOSE TOME" data-i18n-es="✖ CERRAR TOMO" data-i18n-zh="✖ 关闭书卷">✖ FECHAR TOMO</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayCasaYumi">
+    <div class="modal creepy-border" style="max-width: 640px;">
+      <h2 style="color: var(--pink);" data-i18n-en="🏠 YUMI'S HOUSE" data-i18n-es="🏠 LA CASA DE YUMI" data-i18n-zh="🏠 Yumi的家">🏠 A CASA DA YUMI</h2>
+      <p style="font-size: 11px;" data-i18n-en="Every Cycle Rank you beat earns Favors — spend them on consumable treats or permanent decoration. Nothing here changes the game, only how much she tolerates you." data-i18n-es="Cada Rango de Ciclo superado otorga Favores — gástalos en mimos consumibles o decoración permanente. Nada aquí cambia el juego, solo cuánto te tolera ella." data-i18n-zh="每达成一个周期评级都会获得人情——花在消耗性小礼物或永久装饰上。这里的一切都不影响游戏，只影响她对你的容忍度。">Cada Rank de Ciclo batido rende Favores — gaste em mimos consumíveis ou decoração permanente. Nada aqui muda o jogo, só o quanto ela te tolera.</p>
+      <div style="display:flex; gap:14px; margin: 10px 0; font-family: var(--font-pixel); font-size: 11px;">
+        <span id="casaYumiSaldo" style="color: var(--yellow);">🎗️ 0 Favores</span>
+        <span id="casaYumiAfeto" style="color: var(--pink);">💗 Afeto: 0</span>
+      </div>
+      <div id="casaYumiPreview" class="casa-yumi-preview"></div>
+      <div id="casaYumiFeedback" style="min-height: 14px; font-size: 10px; text-align: center; margin: 8px 0;"></div>
+      <div class="section-title" style="margin-top:10px;" data-i18n-en="🪑 Permanent Decoration" data-i18n-es="🪑 Decoración Permanente" data-i18n-zh="🪑 永久装饰">🪑 Decoração Permanente</div>
+      <div id="casaYumiItensGrid" class="shop-grid" style="margin-top:6px;"></div>
+      <div class="section-title" style="margin-top:16px;" data-i18n-en="🎁 Treats for Yumi" data-i18n-es="🎁 Mimos para Yumi" data-i18n-zh="🎁 送给Yumi的小礼物">🎁 Mimos pra Yumi</div>
+      <div id="casaYumiMimosGrid" class="shop-grid" style="margin-top:6px;"></div>
+      <div class="section-title" style="margin-top:16px;" data-i18n-en="🕯️ What She Has Told You" data-i18n-es="🕯️ Lo Que Ella Te Contó" data-i18n-zh="🕯️ 她告诉过你的事">🕯️ O Que Ela Já Te Contou</div>
+      <p style="font-size:10px; color:var(--text-muted); margin:4px 0 8px;" data-i18n-en="She only talks when she trusts you. Affection raises the Trust you start every run with." data-i18n-es="Ella solo habla cuando confía en ti. El Afecto sube la Confianza con la que empiezas cada partida." data-i18n-zh="只有信任你时她才会开口。好感度会提升你每局开始时的信任值。">Ela só fala quando confia em você. O Afeto sobe a Confiança com que você começa cada run.</p>
+      <div id="casaYumiRevelacoes"></div>
+      <button class="btn btn-cancel full-btn" style="margin-top: 15px;" onclick="fecharCasaYumi()" data-i18n-en="✖ CLOSE THE DOOR" data-i18n-es="✖ CERRAR LA PUERTA" data-i18n-zh="✖ 关上门">✖ FECHAR A PORTA</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayRankingGlobal">
+    <div class="modal creepy-border">
+      <h2 style="color: var(--cyan);" data-i18n-en="🌐 GLOBAL RANKING" data-i18n-es="🌐 RANKING GLOBAL" data-i18n-zh="🌐 全球排行榜">🌐 RANKING GLOBAL</h2>
+      <p style="font-size: 11px;" data-i18n-en="The Creditors keep a record of every Condemned in the Soul Market, no matter the distance." data-i18n-es="Los Acreedores mantienen un registro de todo Condenado del Mercado de las Almas, sin importar la distancia." data-i18n-zh="无论距离多远，债主们都会记录灵魂市场里每一个堕落者。">Os Credores mantêm registro de todo condenado do Mercado das Almas, não importa a distância.</p>
+      <div id="rankingGlobalStatus" style="font-size: 10px; color: var(--text-muted); margin-bottom: 8px;"></div>
+      <div id="rankingGlobalLista" class="portfolio-panel" style="max-height: 340px; overflow-y: auto;"></div>
+      <button class="btn btn-cancel" style="margin-top: 15px;" onclick="fecharRankingGlobal()" data-i18n-en="✖ CLOSE RECORD" data-i18n-es="✖ CERRAR REGISTRO" data-i18n-zh="✖ 关闭记录">✖ FECHAR REGISTRO</button>
+    </div>
+  </div>
+
+  <!-- Modal Pause -->
+  <div class="overlay hidden" id="overlayPause">
+    <div class="modal creepy-border" style="max-width: 400px; text-align: center;">
+      <h2 style="color: var(--pink);" data-i18n-en="⏸ PURGATORY PAUSE" data-i18n-es="⏸ PAUSA EN EL PURGATORIO" data-i18n-zh="⏸ 炼狱暂停">⏸ PAUSA NO PURGATÓRIO</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+        <button class="btn btn-primary full-btn" onclick="fecharPause()" data-i18n-en="▶ RETURN TO SUFFERING" data-i18n-es="▶ VOLVER AL SUFRIMIENTO" data-i18n-zh="▶ 回到苦海">▶ RETORNAR AO SOFRIMENTO</button>
+        <button class="btn btn-shop full-btn" onclick="salvarJogoMenu()" data-i18n-en="💾 CRYSTALLIZE MEMORY" data-i18n-es="💾 CRISTALIZAR MEMORIA" data-i18n-zh="💾 结晶记忆（存档）">💾 CRISTALIZAR MEMÓRIA</button>
+        <button class="btn full-btn" style="border-color: var(--lavender); color: var(--lavender);" onclick="exportarSave()" title="Baixa um arquivo .json com seu save, pra levar pra outro navegador/dispositivo." data-i18n-en-title="Downloads a .json file with your save, to take to another browser/device." data-i18n-es-title="Descarga un archivo .json con tu partida, para llevarla a otro navegador/dispositivo." data-i18n-zh-title="下载一个包含存档的.json文件，方便带到其他浏览器/设备使用。" data-i18n-en="📤 EXPORT MEMORY (FILE)" data-i18n-es="📤 EXPORTAR MEMORIA (ARCHIVO)" data-i18n-zh="📤 导出记忆（文件）">📤 EXPORTAR MEMÓRIA (ARQUIVO)</button>
+        <button class="btn btn-spy full-btn" onclick="abrirOpcoes()" data-i18n-en="⚙️ ASTRAL SETTINGS" data-i18n-es="⚙️ CONFIGURACIÓN ASTRAL" data-i18n-zh="⚙️ 星界设置">⚙️ CONFIGURAÇÕES ASTRAIS</button>
+        <button class="btn full-btn" onclick="abrirIntroNarrativa(true)" data-i18n-en="📖 REVIEW INTRODUCTION" data-i18n-es="📖 REVISAR INTRODUCCIÓN" data-i18n-zh="📖 重看序章">📖 REVER INTRODUÇÃO</button>
+        <button class="btn full-btn" style="border-color: var(--blood); color: var(--blood); background: rgba(220,38,38,0.1);" onclick="abrirCheats()" data-i18n-en="☣ CHEATS MENU" data-i18n-es="☣ MENÚ DE TRAMPAS" data-i18n-zh="☣ 作弊菜单">☣ MENU DE TRAPAÇAS</button>
+        <button class="btn btn-cancel full-btn" onclick="sairJogoMenu()" data-i18n-en="🚪 DISSOLVE INTO THE VOID (MENU)" data-i18n-es="🚪 DISOLVERSE EN EL VACÍO (MENÚ)" data-i18n-zh="🚪 溶入虚空（返回菜单）">🚪 DISSOLVER NO VÁCUO (MENU)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Opções -->
+  <div class="overlay hidden" id="overlayOpcoes">
+    <div class="modal creepy-border" style="max-width: 400px;">
+      <h2 style="color: var(--cyan); text-align: center;" data-i18n-en="⚙️ ASTRAL SETTINGS" data-i18n-es="⚙️ CONFIGURACIÓN ASTRAL" data-i18n-zh="⚙️ 星界设置">⚙️ CONFIGURAÇÕES ASTRAIS</h2>
+      <div style="margin-top: 20px;">
+        <label style="font-family: var(--font-pixel); font-size: 10px; color: var(--pink);" data-i18n-en="Name on Global Ranking" data-i18n-es="Nombre en el Ranking Global" data-i18n-zh="全球排行榜显示名称">Nome no Ranking Global</label>
+        <input type="text" id="nomeJogadorInput" class="stock-qtd-input" maxlength="30" placeholder="Condenado Anônimo" data-i18n-en-placeholder="Anonymous Condemned" data-i18n-es-placeholder="Condenado Anónimo" data-i18n-zh-placeholder="匿名堕落者" oninput="atualizarNomeJogador(this.value)" style="width: 100%; margin-top: 10px; margin-bottom: 20px;">
+
+        <label style="font-family: var(--font-pixel); font-size: 10px; color: var(--yellow);" data-i18n-en="Music and Echoes (Volume)" data-i18n-es="Música y Ecos (Volumen)" data-i18n-zh="音乐与回声（音量）">Música e Ecos (Volume)</label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="30" oninput="atualizarVolume(this.value)" style="width: 100%; margin-top: 10px; margin-bottom: 20px;">
+
+        <label style="font-family: var(--font-pixel); font-size: 10px; color: var(--cyan);" data-i18n-en="Purgatory Brightness" data-i18n-es="Brillo del Purgatorio" data-i18n-zh="炼狱亮度">Brilho do Purgatório</label>
+        <input type="range" id="brilhoSlider" min="50" max="150" value="100" oninput="atualizarBrilho(this.value)" style="width: 100%; margin-top: 10px; margin-bottom: 20px;">
+
+        <label style="display: flex; align-items: center; gap: 10px; font-family: var(--font-pixel); font-size: 10px; color: var(--pink); cursor: pointer;">
+          <input type="checkbox" id="crtToggle" checked onchange="toggleCRT(this.checked)" style="width: 18px; height: 18px;">
+          <span data-i18n-en="CRT Filter (TV Scanlines)" data-i18n-es="Filtro CRT (Líneas de TV)" data-i18n-zh="CRT滤镜（电视扫描线）">Filtro CRT (Scanlines de TV)</span>
+        </label>
+
+        <label style="display: flex; align-items: center; gap: 10px; font-family: var(--font-pixel); font-size: 10px; color: var(--mint); cursor: pointer; margin-top: 15px;">
+          <input type="checkbox" id="toggleCandlesticks" onchange="toggleCandlesticks(this.checked)" style="width: 18px; height: 18px;">
+          <span data-i18n-en="Candlestick Charts (Probe Entity)" data-i18n-es="Gráficos de Velas (Sondear Entidad)" data-i18n-zh="K线图（探查实体）">Gráficos de Velas (Sondar Entidade)</span>
+        </label>
+
+        <label style="display: flex; align-items: center; gap: 10px; font-family: var(--font-pixel); font-size: 10px; color: var(--yellow); cursor: pointer; margin-top: 15px;">
+          <input type="checkbox" id="toggleTutorial" onchange="toggleTutorial(this.checked)" style="width: 18px; height: 18px;">
+          <span data-i18n-en="Re-enable Tutorial on Next Run" data-i18n-es="Reactivar Tutorial en la Próxima Partida" data-i18n-zh="下一局重新开启教程">Reativar Tutorial na Próxima Run</span>
+        </label>
+
+        <label style="display: flex; align-items: center; gap: 10px; font-family: var(--font-pixel); font-size: 10px; color: var(--lavender); cursor: pointer; margin-top: 15px;" title="Desativa/encurta animações como o dízimo flutuante e os pulsos de destaque." data-i18n-en-title="Disables/shortens animations like the floating tithe and highlight pulses." data-i18n-es-title="Desactiva/acorta animaciones como el diezmo flotante y los pulsos de resalte." data-i18n-zh-title="关闭/缩短动画效果，比如浮动什一税提示和高亮脉动。">
+          <input type="checkbox" id="toggleReduzirMovimento" onchange="toggleReduzirMovimento(this.checked)" style="width: 18px; height: 18px;">
+          <span data-i18n-en="Reduce Motion and Visual Effects" data-i18n-es="Reducir Movimiento y Efectos Visuales" data-i18n-zh="减少动效与视觉特效">Reduzir Movimento e Efeitos Visuais</span>
+        </label>
+
+        <div id="langButtonsOpcoes" style="margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <!-- Preenchido dinamicamente por renderizarBotoesIdioma() (ui.js) a partir de LANGUAGES (data.js) -->
+        </div>
+      </div>
+      <button class="btn btn-primary full-btn" style="margin-top: 25px;" onclick="fecharOpcoes()" data-i18n-en="✔ APPLY AND RETURN" data-i18n-es="✔ APLICAR Y VOLVER" data-i18n-zh="✔ 应用并返回">✔ APLICAR E VOLTAR</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlayCheats" style="z-index: 2000;"><div class="modal creepy-border" style="max-width: 450px;"><h2 style="color: var(--blood); text-align: center;" data-i18n-en="☣ FRAUD CODES" data-i18n-es="☣ CÓDIGOS DE FRAUDE" data-i18n-zh="☣ 作弊代码">☣ CODIGOS DE FRAUDE</h2><p style="font-size: 10px; color: var(--text-dim); text-align: center; margin-bottom: 20px;" data-i18n-en-html="Enabling any cheat corrupts your astral integrity.&lt;br&gt;&lt;span style=&quot;color: var(--blood); font-weight: bold;&quot;&gt;WARNING: Achievements and Record saving will be DISABLED for this run.&lt;/span&gt;" data-i18n-es-html="Activar cualquier trampa corrompe tu integridad astral.&lt;br&gt;&lt;span style=&quot;color: var(--blood); font-weight: bold;&quot;&gt;AVISO: Los Logros y el guardado de Récords serán DESACTIVADOS en esta partida.&lt;/span&gt;" data-i18n-zh-html="启用任何作弊都会腐蚀你的星界完整性。&lt;br&gt;&lt;span style=&quot;color: var(--blood); font-weight: bold;&quot;&gt;警告：本局的成就和纪录保存功能将被禁用。&lt;/span&gt;">Ativar qualquer trapaça corrompe sua integridade astral.<br><span style="color: var(--blood); font-weight: bold;">AVISO: Conquistas e salvamento de Recordes serão DESATIVADOS nesta run.</span></p><div style="display: flex; flex-direction: column; gap: 15px;"><label style="display: flex; align-items: center; gap: 12px; font-family: var(--font-pixel); font-size: 10px; color: var(--yellow); cursor: pointer;"><input type="checkbox" id="cheatDinheiro" onchange="toggleCheat('dinheiro', this.checked)" style="width: 18px; height: 18px;"> <span data-i18n-en="🪙 INFINITE SOULS ($999,999)" data-i18n-es="🪙 ALMAS INFINITAS ($999,999)" data-i18n-zh="🪙 无限灵魂（$999,999）">🪙 ALMAS INFINITAS ($999.999)</span></label><label style="display: flex; align-items: center; gap: 12px; font-family: var(--font-pixel); font-size: 10px; color: var(--cyan); cursor: pointer;"><input type="checkbox" id="cheatEnergia" onchange="toggleCheat('energia', this.checked)" style="width: 18px; height: 18px;"> <span data-i18n-en="⚡ INFINITE RITUALS (Zero Cost)" data-i18n-es="⚡ RITUALES INFINITOS (Costo Cero)" data-i18n-zh="⚡ 无限仪式（零成本）">⚡ RITUAIS INFINITOS (Custo Zero)</span></label><label style="display: flex; align-items: center; gap: 12px; font-family: var(--font-pixel); font-size: 10px; color: var(--pink); cursor: pointer;"><input type="checkbox" id="cheatDesbloqueio" onchange="toggleCheat('tudo', this.checked)" style="width: 18px; height: 18px;"> <span data-i18n-en="🔓 OMNIPOTENCE (Unlock All Souls)" data-i18n-es="🔓 OMNIPOTENCIA (Desbloquear Todas las Almas)" data-i18n-zh="🔓 全能（解锁所有灵魂）">🔓 ONIPOTÊNCIA (Liberar Todas as Almas)</span></label></div><button class="btn btn-cancel full-btn" style="margin-top: 25px; border-color: var(--blood);" onclick="fecharCheats()" data-i18n-en="RETURN TO PROTOCOL" data-i18n-es="VOLVER AL PROTOCOLO" data-i18n-zh="返回协议">RETORNAR AO PROTOCOLO</button></div></div>
+
+  <div class="overlay hidden" id="overlaySelecaoAlma" style="z-index: 1000; background: var(--bg);">
+    <div class="modal" style="max-width: 700px; text-align:center;">
+      <h2 style="color: var(--cyan);" data-i18n-en="REINCARNATION CHAMBER" data-i18n-es="CÁMARA DE REENCARNACIÓN" data-i18n-zh="转世之室">CÂMARA DE REENCARNAÇÃO</h2>
+      <p data-i18n-en="Your soul needs a vessel. Choose your form." data-i18n-es="Tu alma necesita un receptáculo. Elige tu forma." data-i18n-zh="你的灵魂需要一个容器。选择你的形态。">Sua alma precisa de um receptáculo. Escolha a sua forma.</p>
+      <div id="gridAlmas" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:12px;"></div>
+      <div id="almaDossie" class="alma-dossie"></div>
+      <button class="btn btn-primary full-btn" style="font-size:12px; padding:15px;" onclick="confirmarReencarnacao()" data-i18n-en="FACE THE ABYSS" data-i18n-es="ENFRENTAR EL ABISMO" data-i18n-zh="面对深渊">ENCARAR O ABISMO</button>
+      <button class="btn btn-cancel full-btn" style="margin-top:10px;" onclick="fecharSelecaoAlma()" data-i18n-en="BACK TO MENU" data-i18n-es="VOLVER AL MENÚ" data-i18n-zh="返回菜单">VOLTAR AO MENU</button>
+    </div>
+  </div>
+
+  <div id="mainMenu" class="overlay-menu">
+    <h1>WALLSTREET ROGUES</h1>
+    <h2 data-i18n-en="The Financial Purgatory" data-i18n-es="El Purgatorio Financiero" data-i18n-zh="财务炼狱">O Purgatório Financeiro</h2>
+    <div class="menu-buttons">
+
+      <!-- Ação principal: o que a maioria dos jogadores quer fazer ao abrir o jogo -->
+      <div class="menu-group">
+        <button id="btnIniciar" class="btn-menu pulse-btn" data-i18n-en="NEW PACT (START)" data-i18n-es="NUEVO PACTO (INICIAR)" data-i18n-zh="新契约（开始）">NOVO PACTO (INICIAR)</button>
+        <button id="btnCarregar" class="btn-menu">CARREGAR JOGO</button>
+      </div>
+
+      <!-- Progresso: telas de consulta, não avançam o jogo -->
+      <div class="menu-group">
+        <span class="menu-group-label" data-i18n-en="PROGRESS" data-i18n-es="PROGRESO" data-i18n-zh="进度">PROGRESSO</span>
+        <div class="menu-grid-2">
+          <button id="btnGlossario" class="btn-menu btn-menu-sm">GLOSSÁRIO</button>
+          <button id="btnRecordes" class="btn-menu btn-menu-sm">RECORDES</button>
+          <button id="btnConquistas" class="btn-menu btn-menu-sm full-span">CONQUISTAS</button>
+        </div>
+      </div>
+
+      <!-- Online e social: recursos conectados a outros jogadores -->
+      <div class="menu-group">
+        <span class="menu-group-label" data-i18n-en="ONLINE &amp; SOCIAL" data-i18n-es="ONLINE Y SOCIAL" data-i18n-zh="在线与社交">ONLINE E SOCIAL</span>
+        <div class="menu-grid-2">
+          <button id="btnCasaYumi" class="btn-menu btn-menu-sm" style="border-color: var(--pink); color: var(--pink);" data-i18n-en="🏠 YUMI'S HOUSE" data-i18n-es="🏠 LA CASA DE YUMI" data-i18n-zh="🏠 Yumi的家">🏠 CASA DA YUMI</button>
+          <button id="btnRankingGlobal" class="btn-menu btn-menu-sm" style="border-color: var(--cyan); color: var(--cyan);" onclick="abrirRankingGlobal()" data-i18n-en="🌐 RANKING" data-i18n-es="🌐 RANKING" data-i18n-zh="🌐 排行榜">🌐 RANKING</button>
+          <button id="btnMultiplayer" class="btn-menu btn-menu-sm full-span" style="border-color: var(--blood); color: var(--blood-light);" onclick="abrirMultiplayer()" data-i18n-en="🕸️ LOCAL MULTIPLAYER (WIFI)" data-i18n-es="🕸️ MULTIJUGADOR LOCAL (WIFI)" data-i18n-zh="🕸️ 本地联机（WiFi）">🕸️ MULTIPLAYER LOCAL (WIFI)</button>
+        </div>
+      </div>
+
+      <!-- Utilitários: usados raramente, ficam discretos por último -->
+      <div class="menu-group">
+        <div class="menu-utility-row">
+          <button id="btnConfig" class="btn-menu-utility">CONFIGURAÇÕES</button>
+          <button id="btnImportarSave" class="btn-menu-utility" title="Restaura um save exportado de outro navegador/dispositivo." data-i18n-en-title="Restores a save exported from another browser/device." data-i18n-es-title="Restaura una partida exportada desde otro navegador/dispositivo." data-i18n-zh-title="还原从其他浏览器/设备导出的存档。" data-i18n-en="📥 IMPORT" data-i18n-es="📥 IMPORTAR" data-i18n-zh="📥 导入" onclick="document.getElementById('inputImportarSave').click()">📥 IMPORTAR</button>
+          <input type="file" id="inputImportarSave" accept="application/json,.json" style="display:none;">
+        </div>
+        <div id="langButtonsMenu" style="display: flex; gap: 10px; margin-top: 4px; width: 100%;">
+          <!-- Preenchido dinamicamente por renderizarBotoesIdioma() (ui.js) a partir de LANGUAGES (data.js) -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer — Hub de conexão (Local WiFi + Online) -->
+  <div class="overlay hidden" id="overlayMultiplayerHub" style="background: var(--bg);">
+    <div class="modal creepy-border" style="max-width: 520px; text-align: left;">
+      <h2 style="color: var(--blood-light); text-align: center;" data-i18n-en="🕸️ MULTIPLAYER" data-i18n-es="🕸️ MULTIJUGADOR" data-i18n-zh="🕸️ 多人联机">🕸️ MULTIPLAYER</h2>
+
+      <div style="display:flex; gap:10px; margin-bottom:15px;">
+        <button id="mpTabLocal" class="btn btn-primary" style="flex:1;" onclick="selecionarModoMultiplayer('local')" data-i18n-en="📡 LOCAL WIFI" data-i18n-es="📡 WIFI LOCAL" data-i18n-zh="📡 本地WiFi">📡 WIFI LOCAL</button>
+        <button id="mpTabOnline" class="btn" style="flex:1;" onclick="selecionarModoMultiplayer('online')" data-i18n-en="🌐 ONLINE" data-i18n-es="🌐 EN LÍNEA" data-i18n-zh="🌐 在线">🌐 ONLINE</button>
+      </div>
+
+      <!-- Aba: Local (WiFi) -->
+      <div id="mpBlocoLocal">
+        <p style="font-size: 11px; color: var(--text-dim); text-align: center; margin-bottom: 15px;" data-i18n-en-html="All players need to be on the &lt;strong&gt;same WiFi network&lt;/strong&gt;. One of them hosts (runs the server), the others join by typing their IP." data-i18n-es-html="Todos los jugadores deben estar en la &lt;strong&gt;misma red WiFi&lt;/strong&gt;. Uno de ellos aloja (ejecuta el servidor), los demás se unen escribiendo su IP." data-i18n-zh-html="所有玩家必须连接&lt;strong&gt;同一个WiFi网络&lt;/strong&gt;。其中一人担任主机（运行服务器），其他人输入他的IP加入。">Todos os jogadores precisam estar na <strong>mesma rede WiFi</strong>. Um deles hospeda (roda o servidor), os outros entram digitando o IP dele.</p>
+
+        <div style="background: var(--panel-alt); border: 1px dashed var(--border); padding: 10px; border-radius: var(--radius); margin-bottom: 15px; font-size: 10px; color: var(--text-dim); line-height: 1.6;" data-i18n-en-html="&lt;strong style=&quot;color: var(--yellow);&quot;&gt;👑 To host:&lt;/strong&gt; on the computer that will be the host, open a terminal in the game folder and run &lt;code&gt;npm install&lt;/code&gt; then &lt;code&gt;npm run host&lt;/code&gt; (the install is only needed the first time). The terminal will show the IP address to share. The host also &quot;joins&quot; their own room normally, filling in &lt;code&gt;localhost&lt;/code&gt; below." data-i18n-es-html="&lt;strong style=&quot;color: var(--yellow);&quot;&gt;👑 Para alojar:&lt;/strong&gt; en la computadora que será el host, abre una terminal en la carpeta del juego y ejecuta &lt;code&gt;npm install&lt;/code&gt; luego &lt;code&gt;npm run host&lt;/code&gt; (el install solo se necesita la primera vez). La terminal mostrará la dirección IP para compartir. El host también &quot;entra&quot; a su propia sala normalmente, poniendo &lt;code&gt;localhost&lt;/code&gt; abajo." data-i18n-zh-html="&lt;strong style=&quot;color: var(--yellow);&quot;&gt;👑 想当主机：&lt;/strong&gt;在将作为主机的电脑上，打开游戏文件夹的终端，运行&lt;code&gt;npm install&lt;/code&gt;，然后运行&lt;code&gt;npm run host&lt;/code&gt;（install只需运行一次）。终端会显示可分享的IP地址。主机本人也照常&quot;加入&quot;自己的房间，在下面填&lt;code&gt;localhost&lt;/code&gt;即可。">
+          <strong style="color: var(--yellow);">👑 Pra hospedar:</strong> no computador que vai ser o host, abra um terminal na pasta do jogo e rode <code>npm install</code> depois <code>npm run host</code> (só na primeira vez precisa do install). O terminal vai mostrar o endereço IP pra compartilhar. O host também "entra" na própria sala normalmente, preenchendo <code>localhost</code> abaixo.
+        </div>
+
+        <label style="font-family: var(--font-pixel); font-size: 9px; color: var(--text-dim); display:block; margin-bottom:4px;" data-i18n-en="YOUR NAME" data-i18n-es="TU NOMBRE" data-i18n-zh="你的名字">SEU NOME</label>
+        <input type="text" id="mpInputNome" class="stock-qtd-input" style="width:100%; margin-bottom:10px;" maxlength="24" placeholder="Condenado Anônimo" data-i18n-en-placeholder="Anonymous Condemned" data-i18n-es-placeholder="Condenado Anónimo" data-i18n-zh-placeholder="匿名堕落者">
+
+        <label style="font-family: var(--font-pixel); font-size: 9px; color: var(--text-dim); display:block; margin-bottom:4px;" data-i18n-en="HOST IP" data-i18n-es="IP DEL HOST" data-i18n-zh="主机IP">IP DO HOST</label>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <input type="text" id="mpInputIp" class="stock-qtd-input" style="flex:2; width:auto;" placeholder="192.168.0.12 ou localhost" data-i18n-en-placeholder="192.168.0.12 or localhost" data-i18n-es-placeholder="192.168.0.12 o localhost" data-i18n-zh-placeholder="192.168.0.12 或 localhost">
+          <input type="text" id="mpInputPorta" class="stock-qtd-input" style="flex:1; width:auto;" placeholder="3000" value="3000">
+        </div>
+
+        <button class="btn btn-primary full-btn" onclick="entrarNaSalaMultiplayer()" data-i18n-en="▶ JOIN ROOM" data-i18n-es="▶ ENTRAR A LA SALA" data-i18n-zh="▶ 加入房间">▶ ENTRAR NA SALA</button>
+      </div>
+
+      <!-- Aba: Online (nuvem) -->
+      <div id="mpBlocoOnline" style="display:none;">
+        <p style="font-size: 11px; color: var(--text-dim); text-align: center; margin-bottom: 15px;" data-i18n-en-html="Play with anyone, from anywhere. Leave the code blank to &lt;strong&gt;create&lt;/strong&gt; a new room, or type someone's code to &lt;strong&gt;join&lt;/strong&gt; their room." data-i18n-es-html="Juega con cualquiera, desde cualquier lugar. Deja el código en blanco para &lt;strong&gt;crear&lt;/strong&gt; una sala nueva, o escribe el código de alguien para &lt;strong&gt;entrar&lt;/strong&gt; a su sala." data-i18n-zh-html="和任何人、在任何地方游玩。留空房间代码可以&lt;strong&gt;创建&lt;/strong&gt;新房间，或输入别人的代码来&lt;strong&gt;加入&lt;/strong&gt;他们的房间。">Jogue com qualquer pessoa, de qualquer lugar. Deixe o código em branco pra <strong>criar</strong> uma sala nova, ou digite o código de alguém pra <strong>entrar</strong> na sala dela.</p>
+
+        <label style="font-family: var(--font-pixel); font-size: 9px; color: var(--text-dim); display:block; margin-bottom:4px;" data-i18n-en="YOUR NAME" data-i18n-es="TU NOMBRE" data-i18n-zh="你的名字">SEU NOME</label>
+        <input type="text" id="mpInputNomeOnline" class="stock-qtd-input" style="width:100%; margin-bottom:10px;" maxlength="24" placeholder="Condenado Anônimo" data-i18n-en-placeholder="Anonymous Condemned" data-i18n-es-placeholder="Condenado Anónimo" data-i18n-zh-placeholder="匿名堕落者">
+
+        <label style="font-family: var(--font-pixel); font-size: 9px; color: var(--text-dim); display:block; margin-bottom:4px;" data-i18n-en="ROOM CODE (leave blank to create a new one)" data-i18n-es="CÓDIGO DE SALA (déjalo en blanco para crear una nueva)" data-i18n-zh="房间代码（留空以创建新房间）">CÓDIGO DA SALA (deixe em branco pra criar uma nova)</label>
+        <input type="text" id="mpInputCodigoSala" class="stock-qtd-input" style="width:100%; margin-bottom:10px; text-transform:uppercase;" maxlength="8" placeholder="ex: XK4P9" data-i18n-en-placeholder="e.g.: XK4P9" data-i18n-es-placeholder="ej.: XK4P9" data-i18n-zh-placeholder="例如：XK4P9">
+
+        <button class="btn btn-primary full-btn" onclick="entrarNaSalaOnline()" data-i18n-en="▶ CREATE / JOIN" data-i18n-es="▶ CREAR / ENTRAR" data-i18n-zh="▶ 创建 / 加入">▶ CRIAR / ENTRAR</button>
+      </div>
+
+      <div id="mpStatusConexao" style="font-size: 10px; color: var(--blood-light); min-height: 14px; margin: 10px 0;"></div>
+      <button class="btn btn-cancel full-btn" onclick="fecharMultiplayerHub()" data-i18n-en="✖ BACK TO MENU" data-i18n-es="✖ VOLVER AL MENÚ" data-i18n-zh="✖ 返回菜单">✖ VOLTAR AO MENU</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer — Tela de jogo (compartilhada entre Local e Online) -->
+  <div class="overlay hidden" id="overlayMultiplayerJogo" style="background: var(--bg); align-items: flex-start; overflow-y: auto; padding: 20px;">
+    <div style="max-width: 1100px; width: 100%; margin: 0 auto;">
+      <div class="mp-header">
+        <div class="section-title" data-i18n-en-html="🕸️ SHARED MARKET — Rotation <span id=&quot;mpDia&quot;>1</span>" data-i18n-es-html="🕸️ MERCADO COMPARTIDO — Rotación <span id=&quot;mpDia&quot;>1</span>" data-i18n-zh-html="🕸️ 共享市场 — 第<span id=&quot;mpDia&quot;>1</span>轮">🕸️ MERCADO COMPARTILHADO — Rotação <span id="mpDia">1</span></div>
+        <div id="mpCodigoSalaWrap" class="mp-codigo-badge" style="display:none;" data-i18n-en-html="Room code:<strong id=&quot;mpCodigoSalaValor&quot;></strong>" data-i18n-es-html="Código de sala:<strong id=&quot;mpCodigoSalaValor&quot;></strong>" data-i18n-zh-html="房间代码：<strong id=&quot;mpCodigoSalaValor&quot;></strong>">Código da sala:<strong id="mpCodigoSalaValor"></strong></div>
+        <button class="btn btn-cancel" onclick="sairDaSalaMultiplayer()" data-i18n-en="✖ LEAVE ROOM" data-i18n-es="✖ SALIR DE LA SALA" data-i18n-zh="✖ 离开房间">✖ SAIR DA SALA</button>
+      </div>
+      <div id="mpErro" style="font-size: 11px; color: var(--blood-light); min-height: 14px; margin-bottom: 10px;"></div>
+
+      <div style="display:grid; grid-template-columns: 2.2fr 1fr; gap: 20px; align-items:start;">
+        <div>
+          <div class="stock-grid" id="mpStockGrid"></div>
+        </div>
+        <div>
+          <div id="mpMeuStatus" style="margin-bottom: 15px;"></div>
+          <div class="sidebar-box" style="margin-bottom: 15px;">
+            <div class="section-title" data-i18n-en="🔪 CONDEMNED IN THE ROOM" data-i18n-es="🔪 CONDENADOS EN LA SALA" data-i18n-zh="🔪 房间内的堕落者">🔪 CONDENADOS NA SALA</div>
+            <div id="mpJogadores" class="portfolio-wrap"></div>
+          </div>
+          <button id="btnMpPronto" class="btn btn-primary full-btn" style="margin-bottom: 6px;" onclick="mpMarcarPronto()" data-i18n-en="▶ MARK AS READY" data-i18n-es="▶ MARCAR COMO LISTO" data-i18n-zh="▶ 标记为已准备">▶ MARCAR COMO PRONTO</button>
+          <div id="mpStatusProntos" style="font-size: 10px; color: var(--text-muted); text-align:center; margin-bottom: 6px;"></div>
+          <button class="btn btn-cancel full-btn" style="margin-bottom: 15px; font-size: 9px; opacity: 0.7;" onclick="mpForcarAvanco()" title="Força a rotação a avançar sem esperar todo mundo ficar pronto — útil se alguém travou na sala." data-i18n-en-title="Forces the rotation to advance without waiting for everyone to be ready — useful if someone got stuck in the room." data-i18n-es-title="Fuerza a la rotación a avanzar sin esperar a que todos estén listos — útil si alguien se quedó atascado en la sala." data-i18n-zh-title="强制轮转推进，不等所有人准备好——如果有人卡住了很有用。" data-i18n-en="⏭ FORCE ADVANCE (emergency)" data-i18n-es="⏭ FORZAR AVANCE (emergencia)" data-i18n-zh="⏭ 强制推进（紧急）">⏭ FORÇAR AVANÇO (emergência)</button>
+          <div class="history-log-container">
+            <div class="section-title" data-i18n-en="📻 ROOM ECHOES" data-i18n-es="📻 ECOS DE LA SALA" data-i18n-zh="📻 房间回声">📻 ECOS DA SALA</div>
+            <div id="mpLog" class="news-log-inner" style="max-height: 300px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer — Pactos de Dízimo Garantido (Títulos) -->
+  <div class="overlay hidden" id="overlayMpTitulos">
+    <div class="modal creepy-border" style="max-width: 480px;">
+      <h2 style="color: var(--yellow); text-align: center;" data-i18n-en="📜 GUARANTEED TITHE PACTS" data-i18n-es="📜 PACTOS DE DIEZMO GARANTIZADO" data-i18n-zh="📜 保证什一税契约">📜 PACTOS DE DÍZIMO GARANTIDO</h2>
+      <p style="font-size: 11px; color: var(--text-dim); text-align: center;" data-i18n-en="Locks up Free Souls for a few cycles; returns with interest and deducts directly from your Goal upon maturity." data-i18n-es="Bloquea Almas Libres por algunos ciclos; regresa con intereses y se descuenta directo de tu Meta al madurar." data-i18n-zh="将自由灵魂锁定若干周期；到期时带息返还，并直接从你的目标中扣减。">Trava Almas Livres por alguns ciclos; retorna com juros e abate direto da sua Meta na maturação.</p>
+      <div id="mpTitulosFeedback" style="font-size: 11px; color: var(--blood-light); min-height: 14px; text-align: center; margin-bottom: 6px;"></div>
+      <div id="mpTitulosGrid" style="display:flex; flex-direction:column; gap:10px; margin: 15px 0;"></div>
+      <button class="btn btn-cancel full-btn" onclick="mpFecharTitulos()" data-i18n-en="✖ CLOSE" data-i18n-es="✖ CERRAR" data-i18n-zh="✖ 关闭">✖ FECHAR</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer — Ações Extras (Súplica Divina, Sindicato, Intel) -->
+  <div class="overlay hidden" id="overlayMpAcoes">
+    <div class="modal creepy-border" style="max-width: 520px;">
+      <h2 style="text-align: center;" data-i18n-en="🕸️ ACTIONS" data-i18n-es="🕸️ ACCIONES" data-i18n-zh="🕸️ 操作">🕸️ AÇÕES</h2>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button id="mpAcoesTabsuplica" class="btn" style="flex:1;" onclick="mpSelecionarAbaAcoes('suplica')" data-i18n-en="👼 SUPPLICATION" data-i18n-es="👼 SÚPLICA" data-i18n-zh="👼 祈求">👼 SÚPLICA</button>
+        <button id="mpAcoesTabsindicato" class="btn" style="flex:1;" onclick="mpSelecionarAbaAcoes('sindicato')" data-i18n-en="🕸️ SYNDICATE" data-i18n-es="🕸️ SINDICATO" data-i18n-zh="🕸️ 辛迪加">🕸️ SINDICATO</button>
+        <button id="mpAcoesTabintel" class="btn" style="flex:1;" onclick="mpSelecionarAbaAcoes('intel')" data-i18n-en="🔮 INTEL" data-i18n-es="🔮 INTEL" data-i18n-zh="🔮 情报">🔮 INTEL</button>
+      </div>
+
+      <label style="font-family: var(--font-pixel); font-size: 9px; color: var(--text-dim); display:block; margin-bottom:4px;" data-i18n-en="TARGET ENTITY" data-i18n-es="ENTIDAD OBJETIVO" data-i18n-zh="目标实体">ENTIDADE ALVO</label>
+      <select id="mpAcoesTicker" class="stock-qtd-input" style="width:100%; margin-bottom:8px;"></select>
+      <div id="mpAcoesFeedback" style="font-size: 11px; min-height: 14px; text-align: center; margin-bottom: 8px;"></div>
+
+      <div id="mpAcoesConteudo" style="max-height: 320px; overflow-y: auto;"></div>
+      <div id="mpIntelResultado"></div>
+
+      <button class="btn btn-cancel full-btn" style="margin-top:12px;" onclick="mpFecharAcoes()" data-i18n-en="✖ CLOSE" data-i18n-es="✖ CERRAR" data-i18n-zh="✖ 关闭">✖ FECHAR</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer — Julgamento de Ciclo (Rank + escolha de Pacto) -->
+  <div class="overlay hidden" id="overlayMpJulgamento">
+    <div class="modal creepy-border" style="max-width: 480px;">
+      <h2 id="mpJulgamentoTitulo" style="color: var(--mint); text-align: center;"></h2>
+      <p id="mpJulgamentoDesc" style="font-size: 11px; color: var(--text-dim); text-align: center;"></p>
+      <div id="mpJulgamentoGrid" style="display:flex; flex-direction:column; gap:8px; margin: 15px 0;"></div>
+    </div>
+  </div>
+
+  <!-- Intro/Tutorial Overlay -->
+  <div class="overlay hidden" id="overlayIntro" style="z-index: 3000; flex-direction: column; text-align: center; background: rgba(10, 2, 18, 0.95);">
+    <div id="introContent" style="max-width: 600px; background: var(--panel); border: 1px solid var(--border); padding: 25px; border-radius: var(--radius);">
+      <!-- Content will be injected by JS -->
+    </div>
+    <div id="introControls" style="margin-top: 20px;">
+      <!-- Buttons will be injected by JS -->
+    </div>
+  </div>
+
+  <!-- Yumi Help Popover -->
+  <div id="yumiHelpPopover" class="yumi-help-popover hidden">
+    <img id="yumiHelpImg" src="Imagens/YUMI/normal_feliz.jpg" alt="Yumi" />
+    <div class="yumi-help-content">
+      <div class="yumi-help-title" data-i18n-en="Yumi explains" data-i18n-es="Yumi explica" data-i18n-zh="Yumi解释道">Yumi explica</div>
+      <div id="yumiHelpText"></div>
+    </div>
+  </div>
+
+  <!-- Fatal Error Box -->
+  <div id="fatalErrorBox" class="overlay hidden" style="z-index: 9999; background: rgba(127, 29, 29, 0.9); color: white; font-size: 24px; font-family: var(--font-pixel); text-align: center; padding: 20px;"></div>
+
+  <script src="engine.js" type="module"></script>
+  <script src="multiplayer.js" type="module"></script>
+  <script src="leaderboard.js" type="module"></script>
+</body>
+</html>

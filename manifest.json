@@ -1,0 +1,16 @@
+{
+  "name": "WALLSTREET ROGUES ✞ Mercado das Almas",
+  "short_name": "WS ROGUES",
+  "description": "Você morreu. Sua dívida não. Sobreviva 10 ciclos no Purgatório Financeiro.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0a0212",
+  "theme_color": "#0a0212",
+  "categories": ["games"],
+  "icons": [
+    { "src": "Imagens/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "Imagens/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
